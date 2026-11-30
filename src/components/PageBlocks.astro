@@ -1,6 +1,10 @@
 ---
 import { Blocks, defineBlockComponents } from "emdash/ui";
 import type { PageLayoutBlock } from "../../emdash-env";
+import AgencyHero from "./blocks/AgencyHero.astro";
+import AgencyProcess from "./blocks/AgencyProcess.astro";
+import AgencyServices from "./blocks/AgencyServices.astro";
+import AgencyTestimonials from "./blocks/AgencyTestimonials.astro";
 import Clients from "./blocks/Clients.astro";
 import Contact from "./blocks/Contact.astro";
 import SelectedWork from "./blocks/SelectedWork.astro";
@@ -13,6 +17,10 @@ interface Props {
 const { value } = Astro.props;
 
 const pageComponents = defineBlockComponents<PageLayoutBlock>({
+	agency_hero: AgencyHero,
+	agency_process: AgencyProcess,
+	agency_services: AgencyServices,
+	agency_testimonials: AgencyTestimonials,
 	portfolio_statement: Statement,
 	portfolio_selected_work: SelectedWork,
 	portfolio_clients: Clients,

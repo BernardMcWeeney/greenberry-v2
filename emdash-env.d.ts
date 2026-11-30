@@ -69,15 +69,62 @@ export interface PageLayoutPortfolioContactV1Block {
 
 export type PageLayoutPortfolioContactBlock = PageLayoutPortfolioContactV1Block;
 
-export type PageLayoutBlock = PageLayoutPortfolioStatementBlock | PageLayoutPortfolioSelectedWorkBlock | PageLayoutPortfolioClientsBlock | PageLayoutPortfolioContactBlock;
+export interface PageLayoutAgencyHeroV1Block {
+  _type: "agency_hero";
+  _version: 1;
+  _key: string;
+  "label"?: string | null;
+  "heading": string;
+  "accent"?: string | null;
+  "intro": string;
+  "primary_label"?: string | null;
+  "primary_url"?: string | null;
+  "secondary_label"?: string | null;
+  "secondary_url"?: string | null;
+  "artwork"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null;
+}
+
+export type PageLayoutAgencyHeroBlock = PageLayoutAgencyHeroV1Block;
+
+export interface PageLayoutAgencyServicesV1Block {
+  _type: "agency_services";
+  _version: 1;
+  _key: string;
+  "label"?: string | null;
+  "heading": string;
+  "intro"?: string | null;
+  "items": { "title": string; "description": string; "url"?: string | null }[];
+  "link_label"?: string | null;
+  "link_url"?: string | null;
+}
+
+export type PageLayoutAgencyServicesBlock = PageLayoutAgencyServicesV1Block;
+
+export type PageLayoutBlock = PageLayoutPortfolioStatementBlock | PageLayoutPortfolioSelectedWorkBlock | PageLayoutPortfolioClientsBlock | PageLayoutPortfolioContactBlock | PageLayoutAgencyHeroBlock | PageLayoutAgencyServicesBlock;
 
 export interface Page {
   id: string;
   slug: string | null;
   status: string;
   title: string;
+  description?: string;
   content?: PortableTextBlock[];
   layout?: PageLayoutBlock[];
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface Suite {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  description?: string;
+  content?: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -90,5 +137,6 @@ declare module "emdash" {
   interface EmDashCollections {
     projects: Project;
     pages: Page;
+    suites: Suite;
   }
 }

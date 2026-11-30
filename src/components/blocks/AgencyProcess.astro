@@ -1,0 +1,63 @@
+---
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageLayoutAgencyProcessBlock } from "../../../emdash-env";
+import { safeInternalLink } from "../../utils/site";
+
+type Props = BlockComponentProps<PageLayoutAgencyProcessBlock>;
+const { value, blockKey } = Astro.props;
+const headingId = `${encodeURIComponent(blockKey)}-heading`;
+const href = safeInternalLink(value.link_url);
+---
+
+<section class="agency-process frame" aria-labelledby={headingId}>
+	<header>
+		{value.label && <p class="agency-kicker"><span aria-hidden="true"></span>{value.label}</p>}
+		<h2 id={headingId}>{value.heading}</h2>
+		{value.intro && <p class="agency-process__intro">{value.intro}</p>}
+		{href && value.link_label && <a class="agency-button" href={href}>{value.link_label}<span aria-hidden="true">→</span></a>}
+	</header>
+	<ol>
+		{value.steps.map((step) => (
+			<li>
+				<h3>{step.title}</h3>
+				<p>{step.description}</p>
+			</li>
+		))}
+	</ol>
+</section>
+
+<style>
+	.agency-process {
+		display: grid;
+		align-items: start;
+		gap: clamp(1.75rem, 5vw, 5rem);
+		padding-block-start: clamp(1.5rem, 3.5vw, 3.75rem);
+		border-block-start: 1px solid var(--color-border);
+	}
+	.agency-process h2 {
+		max-width: 12ch;
+		margin-block-start: .8rem;
+		font-size: clamp(2.75rem, 5.3vw, 5.4rem);
+		letter-spacing: -.058em;
+		line-height: 1;
+	}
+	.agency-process__intro {
+		max-width: 42ch;
+		margin-block: .9rem 1.3rem;
+		color: var(--color-text-secondary);
+		font-size: 1.06rem;
+	}
+	.agency-process ol { padding-inline-start: 1.6rem; }
+	.agency-process li {
+		padding-block: 1rem;
+		padding-inline-start: .55rem;
+		border-block-end: 1px solid var(--color-border);
+	}
+	.agency-process li:first-child { padding-block-start: .25rem; }
+	.agency-process li::marker { color: var(--color-brand); font-family: var(--font-label); font-size: .85rem; }
+	.agency-process li h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); letter-spacing: -.032em; line-height: 1.15; }
+	.agency-process li p { max-width: 56ch; margin-block-start: .4rem; color: var(--color-text-secondary); }
+	@media (min-width: 800px) {
+		.agency-process { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+	}
+</style>

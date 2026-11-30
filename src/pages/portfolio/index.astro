@@ -1,0 +1,120 @@
+---
+import { getEmDashCollection, getEmDashEntry, getSeoMeta, getTaxonomyTermsWithCacheHint } from "emdash";
+import PageView from "../../components/PageView.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import Base from "../../layouts/Base.astro";
+import { PORTFOLIO_PATH, projectPath, SITE_URL } from "../../utils/site";
+
+const activeTag = Astro.url.searchParams.get("tag");
+const cursor = Astro.url.searchParams.get("cursor") ?? undefined;
+const [projects, tags, intro] = await Promise.all([
+	getEmDashCollection("projects", {
+		limit: 18,
+		cursor,
+		orderBy: { published_at: "desc" },
+		...(activeTag ? { where: { tag: activeTag } } : {}),
+	}),
+	getTaxonomyTermsWithCacheHint("tag", { includeCounts: false }),
+	getEmDashEntry("pages", "portfolio"),
+]);
+
+if (intro.error) return new Response("Could not load the portfolio", { status: 500 });
+if (projects.error) {
+	if (cursor) return Astro.rewrite("/404");
+	return new Response("Could not load the portfolio", { status: 500 });
+}
+
+const activeTerm = tags.data.find((tag) => tag.slug === activeTag);
+if (activeTag && !activeTerm) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) {
+	Astro.cache.set(projects.cacheHint);
+	Astro.cache.set(tags.cacheHint);
+	Astro.cache.set(intro.cacheHint);
+	if (!intro.entry) Astro.cache.set({ tags: ["pages"] });
+}
+
+const page = intro.entry;
+const description = page?.data.description ||
+	"Explore the websites Greenberry has designed, built and migrated for businesses and communities.";
+const seo = page ? getSeoMeta(page, { siteUrl: SITE_URL, path: PORTFOLIO_PATH, defaultDescription: description }) : null;
+const nextParams = new URLSearchParams();
+if (projects.nextCursor) nextParams.set("cursor", projects.nextCursor);
+if (activeTerm) nextParams.set("tag", activeTerm.slug);
+---
+
+<Base
+	title={activeTerm ? `${activeTerm.label} web design portfolio` : seo?.title ?? "Web Design Portfolio"}
+	pageTitle={seo?.ogTitle}
+	description={seo?.description ?? description}
+	image={seo?.ogImage}
+	canonical={seo?.canonical ?? new URL(PORTFOLIO_PATH, SITE_URL).href}
+	robots={seo?.robots ?? (activeTerm || cursor ? "noindex, follow" : undefined)}
+	content={page ? { collection: "pages", id: page.data.id, slug: page.id } : undefined}
+>
+	<PageView page={page} title={page?.data.title || "Web Design Portfolio"} intro={description} kicker="Client work" showEmpty={false} />
+	<div class="frame portfolio">
+		{tags.data.length > 0 && (
+			<nav class="portfolio__filter" aria-label="Filter projects by sector">
+				<a href={PORTFOLIO_PATH} aria-current={activeTerm ? undefined : "page"}>All work</a>
+				{tags.data.map((term) => (
+					<a href={`${PORTFOLIO_PATH}?tag=${encodeURIComponent(term.slug)}`}
+						aria-current={activeTerm?.slug === term.slug ? "page" : undefined}>{term.label}</a>
+				))}
+			</nav>
+		)}
+		{projects.entries.length ? (
+			<ul class="portfolio__grid">
+				{projects.entries.map((project) => (
+					<li>
+						<ProjectCard
+							title={project.data.title}
+							href={projectPath(project.id)}
+							featuredImage={project.data.featured_image}
+							tags={project.data.terms?.tag?.map((term) => term.label)}
+							headingLevel={2}
+							idPrefix="portfolio"
+							edit={project.edit}
+						/>
+					</li>
+				))}
+			</ul>
+		) : <p class="portfolio__empty">No projects found.</p>}
+		{projects.nextCursor && (
+			<a class="agency-button agency-button--outline portfolio__next" href={`${PORTFOLIO_PATH}?${nextParams}`}>More projects</a>
+		)}
+		{cursor && (
+			<a class="agency-button agency-button--outline portfolio__next"
+				href={activeTerm ? `${PORTFOLIO_PATH}?tag=${encodeURIComponent(activeTerm.slug)}` : PORTFOLIO_PATH}>Back to first page</a>
+		)}
+	</div>
+</Base>
+
+<style>
+	.portfolio__filter {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .55rem;
+		margin-block-start: clamp(1.5rem, 4vw, 3rem);
+		padding-block: 1rem;
+		border-block: 1px solid var(--color-border);
+	}
+	.portfolio__filter a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.5rem;
+		padding: .35rem .85rem;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		text-decoration: none;
+	}
+	.portfolio__filter a:is(:hover, :focus-visible) { border-color: var(--color-brand); }
+	.portfolio__filter a[aria-current] { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-on-brand); }
+	.portfolio__grid { display: grid; gap: 2.5rem var(--gutter); margin-block-start: 2.5rem; list-style: none; }
+	.portfolio__empty, .portfolio__next { margin-block-start: 2rem; }
+	@media (min-width: 680px) {
+		.portfolio__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media (min-width: 1050px) {
+		.portfolio__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	}
+</style>

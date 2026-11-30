@@ -12,6 +12,7 @@ import EditorNote from "../components/EditorNote.astro";
 import PageBlocks from "../components/PageBlocks.astro";
 import { layoutDescription, startsWithHeading } from "../utils/page";
 import { getSelectedWork } from "../utils/selected-work";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../utils/site";
 
 const [settings, homeResult, projectsResult] = await Promise.all([
 	getSiteSettings(),
@@ -19,7 +20,7 @@ const [settings, homeResult, projectsResult] = await Promise.all([
 	getSelectedWork(),
 ]);
 if (homeResult.error || projectsResult.error) {
-	return new Response("Could not load the portfolio", { status: 500 });
+	return new Response("Could not load the homepage", { status: 500 });
 }
 const home = homeResult.entry;
 if (Astro.cache?.enabled) {
@@ -30,47 +31,36 @@ if (Astro.cache?.enabled) {
 	if (!home) Astro.cache.set({ tags: ["pages"] });
 }
 
-const projects = projectsResult.entries;
-const siteTitle = settings?.title || "Studio";
+const siteTitle = settings?.title || SITE_NAME;
+const homeTitle = "Fully Managed Websites and Web Design in Ireland";
 
 const seo = home
 	? getSeoMeta(home, {
-			siteUrl: Astro.url.origin,
+			siteUrl: SITE_URL,
 			path: "/",
-			defaultTitle: siteTitle,
+			defaultTitle: homeTitle,
 			defaultDescription:
-				layoutDescription(home.data.layout) ?? settings?.tagline,
+				home.data.description ?? layoutDescription(home.data.layout) ?? settings?.tagline,
 		})
 	: null;
 
-const years = projects
-	.flatMap((project) => project.data.year?.match(/\b\d{4}\b/g) ?? [])
-	.map(Number);
-let yearRange: string | null = null;
-if (years.length > 0) {
-	const first = Math.min(...years);
-	const last = Math.max(...years);
-	yearRange = first === last ? String(first) : `${first}–${last}`;
-}
-
-const clients = [
-	...new Set(
-		projects
-			.map((project) => project.data.client?.trim())
-			.filter((client): client is string => Boolean(client)),
-	),
-];
-
-// Without a published Home page, as on a site set up without the sample
-// content, or with an empty one, the page shows the tagline, the selected
-// work and its clients.
 const defaultLayout: PageLayoutBlock[] = [
 	{
-		_type: "portfolio_statement",
+		_type: "agency_hero",
 		_version: 1,
-		_key: "statement",
-		label: yearRange ? `Selected work ${yearRange}` : null,
-		text: settings?.tagline || siteTitle,
+		_key: "hero",
+		label: "Fully managed websites in Ireland",
+		heading: "Your website.",
+		accent: "Handled.",
+		intro: "Greenberry designs and builds your site, then takes care of hosting, security, SEO and ongoing updates. One setup fee and a monthly plan.",
+		audience: "For businesses, clubs, community groups, churches and schools.",
+		primary_label: "Get a website quote",
+		primary_url: "/contact",
+		secondary_label: "See website plans",
+		secondary_url: "/plans",
+		showcase_title: "Greenberry",
+		showcase_tagline: "Simplifying websites",
+		caption: "Newgrange, Co. Meath",
 	},
 	{
 		_type: "portfolio_selected_work",
@@ -79,15 +69,6 @@ const defaultLayout: PageLayoutBlock[] = [
 		heading: "Selected work",
 	},
 ];
-if (clients.length >= 2) {
-	defaultLayout.push({
-		_type: "portfolio_clients",
-		_version: 1,
-		_key: "clients",
-		heading: "Clients",
-		clients: clients.map((name) => ({ name })),
-	});
-}
 
 const layout = home?.data.layout?.length ? home.data.layout : defaultLayout;
 const content = home?.data.content;
@@ -99,12 +80,13 @@ const showContent = Boolean(
 ---
 
 <Base
-	title={seo?.title}
+	title={seo?.title ?? homeTitle}
 	pageTitle={seo?.ogTitle}
-	description={seo?.description}
+	description={seo?.description ?? SITE_DESCRIPTION}
 	image={seo?.ogImage}
 	canonical={seo?.canonical}
 	robots={seo?.robots}
+	agencySchema
 	content={home
 		? { collection: "pages", id: home.data.id, slug: home.id }
 		: undefined}
@@ -123,7 +105,7 @@ const showContent = Boolean(
 			</EditorNote>
 		)
 	}
-	{/* The statement and contact blocks render the h1 when they come first */}
+	{/* Opening hero, statement and contact blocks supply their own heading. */}
 	{!startsWithHeading(layout) && <h1 class="sr-only">{siteTitle}</h1>}
 	<div class="home-layout" {...home?.edit.layout}>
 		<PageBlocks value={layout} />
@@ -149,10 +131,13 @@ const showContent = Boolean(
 	}
 
 	.home-layout > :global(:first-child) {
-		margin-block-start: clamp(
-			var(--spacing-2xl),
-			1rem + 6vw,
-			var(--spacing-5xl)
-		);
+		margin-block-start: clamp(2rem, 4.7vw, 5rem);
+	}
+	.home-layout > :global(.agency-hero + .agency-clients),
+	.home-layout > :global(.agency-clients + .agency-services) {
+		margin-block-start: clamp(2.5rem, 4.2vw, 4rem);
+	}
+	.home-layout > :global(.agency-clients) {
+		margin-block-start: clamp(2.5rem, 4.2vw, 4.5rem);
 	}
 </style>

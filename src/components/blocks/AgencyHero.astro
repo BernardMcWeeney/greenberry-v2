@@ -1,0 +1,232 @@
+---
+import type { BlockComponentProps } from "emdash/ui";
+import { Image } from "emdash/ui";
+import type { PageLayoutAgencyHeroBlock } from "../../../emdash-env";
+import { safeInternalLink } from "../../utils/site";
+
+type Props = BlockComponentProps<PageLayoutAgencyHeroBlock>;
+const { value, index } = Astro.props;
+const Heading = index === 0 ? "h1" : "h2";
+const primary = safeInternalLink(value.primary_url);
+const secondary = safeInternalLink(value.secondary_url);
+const trust = safeInternalLink(value.trust_url);
+const caseStudy = safeInternalLink(value.case_study_url);
+const meathArtwork = {
+	id: "greenberry-meath",
+	provider: "external",
+	src: "/images/greenberry-meath.webp",
+	alt: "Sunset over Newgrange and the Boyne Valley in County Meath",
+	width: 1440,
+	height: 809,
+};
+const artwork = value.artwork ?? meathArtwork;
+const usesMeathArtwork = artwork.src === meathArtwork.src;
+const hasCaseStudy = Boolean(caseStudy && value.showcase_title);
+---
+
+<section class="agency-hero frame">
+	<div class="agency-hero__copy">
+		{value.label && <p class="agency-kicker"><span aria-hidden="true"></span>{value.label}</p>}
+		<Heading class="agency-hero__title">
+			{value.heading}
+			{value.accent && <>{" "}<em>{value.accent}</em></>}
+		</Heading>
+		<p class="agency-hero__intro">{value.intro}</p>
+		{value.audience && <p class="agency-hero__audience">{value.audience}</p>}
+		<div class="agency-actions">
+			{primary && value.primary_label && (
+				<a class="agency-button" href={primary}>{value.primary_label}<span aria-hidden="true">{primary.startsWith("#") ? "↓" : "→"}</span></a>
+			)}
+			{secondary && value.secondary_label && <a class="agency-button agency-button--outline" href={secondary}>{value.secondary_label}</a>}
+		</div>
+		{trust && value.trust_label && (
+			<a class="agency-hero__trust" href={trust}>{value.trust_label} <span aria-hidden="true">↓</span></a>
+		)}
+	</div>
+	<figure class="agency-hero__figure">
+		<div class:list={["agency-hero__stage", hasCaseStudy && "agency-hero__stage--case", value.mobile_artwork && "agency-hero__stage--mobile"]}>
+			{hasCaseStudy && (
+				<div class="agency-hero__preview-bar"><span aria-hidden="true"></span>{value.showcase_title}</div>
+			)}
+			<div class="agency-hero__visual">
+				<Image
+					image={artwork}
+					{...(usesMeathArtwork && { srcset: "/images/greenberry-meath-small.webp 720w, /images/greenberry-meath.webp 1440w" })}
+					sizes="(min-width: 1420px) 690px, (min-width: 960px) 50vw, 93vw"
+					priority={index === 0}
+				/>
+			</div>
+			{value.mobile_artwork && (
+				<div class="agency-hero__device">
+					<Image image={value.mobile_artwork} sizes="(min-width: 960px) 160px, 22vw" priority={index === 0} />
+				</div>
+			)}
+		</div>
+		{(value.showcase_title || value.showcase_tagline || value.caption) && (
+			<figcaption>
+				<div class="agency-hero__signature">
+					{value.showcase_title && !hasCaseStudy && <strong>{value.showcase_title}</strong>}
+					{value.showcase_tagline && <span>{value.showcase_tagline}</span>}
+				</div>
+				{hasCaseStudy ? (
+					<a class="agency-hero__case" href={caseStudy}>
+						Read the case study<span class="sr-only"> for {value.showcase_title}</span> <span aria-hidden="true">↗</span>
+					</a>
+				) : value.caption && <span class="agency-hero__location">{value.caption}</span>}
+			</figcaption>
+		)}
+	</figure>
+</section>
+
+<style>
+	.agency-hero {
+		display: grid;
+		gap: clamp(2rem, 4vw, 5rem);
+		align-items: center;
+	}
+	.agency-hero__copy { min-width: 0; }
+	.agency-hero .agency-kicker { font-size: clamp(.7rem, 1vw, .8125rem); }
+	.agency-hero .agency-kicker span { flex: none; background: currentColor; }
+	.agency-hero__title {
+		font-size: clamp(3.3rem, 6.95vw, 7.1rem);
+		font-weight: var(--font-weight-display);
+		letter-spacing: -.058em;
+		line-height: .92;
+		margin-block: clamp(1.15rem, 2vw, 1.85rem) 1.4rem;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+	.agency-hero__title em {
+		display: block;
+		color: var(--color-brand);
+		font-style: normal;
+	}
+	.agency-hero__intro {
+		max-width: 43ch;
+		color: var(--color-text-secondary);
+		font-size: clamp(1.06rem, 1.5vw, 1.27rem);
+		line-height: 1.5;
+	}
+	.agency-hero__audience {
+		max-width: 48ch;
+		margin-block-start: .75rem;
+		font-size: .95rem;
+		font-weight: 550;
+	}
+	.agency-hero .agency-actions { margin-block-start: 1.65rem; }
+	.agency-hero__trust {
+		display: inline-flex;
+		align-items: center;
+		gap: .4rem;
+		margin-block-start: .85rem;
+		min-height: 2rem;
+		color: var(--color-brand);
+		font-size: .92rem;
+		font-weight: 600;
+		text-underline-offset: .22em;
+	}
+	.agency-hero__figure { min-width: 0; margin: 0; }
+	.agency-hero__stage {
+		position: relative;
+		isolation: isolate;
+	}
+	.agency-hero__stage--case {
+		border: 1px solid var(--color-border-strong);
+		border-radius: .9rem;
+	}
+	.agency-hero__preview-bar {
+		display: flex;
+		align-items: center;
+		gap: .55rem;
+		min-height: 2.65rem;
+		padding-inline: .95rem;
+		border-block-end: 1px solid var(--color-border);
+		color: var(--color-text);
+		font-size: .86rem;
+		font-weight: 650;
+	}
+	.agency-hero__preview-bar span {
+		width: .48rem;
+		height: .48rem;
+		border-radius: 50%;
+		background: var(--color-brand);
+	}
+	.agency-hero__visual {
+		aspect-ratio: 1.6;
+		overflow: hidden;
+		background: var(--color-fill);
+		border-radius: var(--radius);
+	}
+	.agency-hero__stage--case .agency-hero__visual { border-radius: 0 0 .85rem .85rem; }
+	.agency-hero__stage--case .agency-hero__visual :global(img) { object-position: top; }
+	.agency-hero__visual :global(picture),
+	.agency-hero__visual :global(img) { width: 100%; height: 100%; object-fit: cover; }
+	.agency-hero__device {
+		position: absolute;
+		inset-inline-end: -.8rem;
+		inset-block-end: -1.2rem;
+		width: min(26%, 10.7rem);
+		aspect-ratio: .57;
+		overflow: hidden;
+		border: clamp(3px, .42vw, 6px) solid var(--color-text);
+		border-radius: clamp(.65rem, 1.4vw, 1.3rem);
+		background: var(--color-fill);
+	}
+	.agency-hero__device :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+	.agency-hero__figure figcaption {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: .4rem 1.1rem;
+		padding-block: .85rem;
+		border-block-end: 1px solid var(--color-border);
+	}
+	.agency-hero__stage--mobile + figcaption { padding-block-start: 1.8rem; }
+	.agency-hero__signature {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: .2rem .65rem;
+		color: var(--color-text-secondary);
+		font-size: .9rem;
+	}
+	.agency-hero__signature strong {
+		color: var(--color-brand);
+		font-size: 1.15rem;
+		font-weight: 700;
+		letter-spacing: -.045em;
+	}
+	.agency-hero__location {
+		color: var(--color-muted);
+		font: .71rem / 1.4 var(--font-label);
+		letter-spacing: .025em;
+	}
+	.agency-hero__case {
+		display: inline-flex;
+		gap: .4rem;
+		color: var(--color-brand);
+		font-size: .9rem;
+		font-weight: 650;
+		text-underline-offset: .22em;
+	}
+	@media (min-width: 960px) {
+		.agency-hero { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); }
+	}
+	@media (min-width: 681px) and (max-width: 959px) {
+		.agency-hero__visual { aspect-ratio: 1.78; }
+	}
+	@media (max-width: 560px) {
+		.agency-hero { gap: 1.35rem; }
+		.agency-hero__title {
+			font-size: clamp(3rem, 12.4vw, 4.35rem);
+			margin-block: .9rem 1.1rem;
+		}
+		.agency-hero__intro { font-size: 1rem; }
+		.agency-hero .agency-actions { gap: .55rem; margin-block-start: 1.25rem; }
+		.agency-hero .agency-button { min-height: 2.75rem; padding-inline: .8rem; font-size: .875rem; }
+		.agency-hero__trust { margin-block-start: .6rem; }
+		.agency-hero__device { inset-inline-end: -.3rem; inset-block-end: -.65rem; }
+		.agency-hero__stage--mobile + figcaption { padding-block-start: 1.12rem; }
+	}
+</style>

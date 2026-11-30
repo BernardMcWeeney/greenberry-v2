@@ -1,10 +1,11 @@
 import type { APIRoute } from "astro";
 import { getEmDashCollection, getSiteSettings } from "emdash";
+import { escapeXml, projectPath, SITE_NAME, SITE_URL } from "../utils/site";
 
-export const GET: APIRoute = async ({ site, url }) => {
-	const siteUrl = site ?? url.origin;
+export const GET: APIRoute = async () => {
+	const siteUrl = SITE_URL;
 	const settings = await getSiteSettings();
-	const siteTitle = settings?.title || "Studio";
+	const siteTitle = settings?.title || SITE_NAME;
 	const siteDescription = settings?.tagline || siteTitle;
 
 	const { entries: projects } = await getEmDashCollection("projects", {
@@ -17,7 +18,7 @@ export const GET: APIRoute = async ({ site, url }) => {
 			if (!project.data.publishedAt) return null;
 			const pubDate = project.data.publishedAt.toUTCString();
 
-			const projectUrl = new URL(`/work/${project.id}`, siteUrl).href;
+			const projectUrl = new URL(projectPath(project.id), siteUrl).href;
 			const title = escapeXml(project.data.title || "Untitled");
 			const description = escapeXml(project.data.summary || "");
 
@@ -39,7 +40,7 @@ export const GET: APIRoute = async ({ site, url }) => {
     <description>${escapeXml(siteDescription)}</description>
     <link>${new URL("/", siteUrl).href}</link>
     <atom:link href="${new URL("/rss.xml", siteUrl).href}" rel="self" type="application/rss+xml"/>
-    <language>en-us</language>
+    <language>en-IE</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
 ${items}
   </channel>
@@ -52,19 +53,3 @@ ${items}
 		},
 	});
 };
-
-const XML_ESCAPE_PATTERNS = [
-	[/&/g, "&amp;"],
-	[/</g, "&lt;"],
-	[/>/g, "&gt;"],
-	[/"/g, "&quot;"],
-	[/'/g, "&apos;"],
-] as const;
-
-function escapeXml(str: string): string {
-	let result = str;
-	for (const [pattern, replacement] of XML_ESCAPE_PATTERNS) {
-		result = result.replace(pattern, replacement);
-	}
-	return result;
-}

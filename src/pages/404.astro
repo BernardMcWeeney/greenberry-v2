@@ -1,8 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
+Astro.response.status = 404;
 ---
 
-<Base title="Page not found">
+<Base title="Page not found" robots="noindex">
 	<div class="frame not-found">
 		<p class="label">Error 404</p>
 		<h1 class="not-found__title">Page not found</h1>
@@ -29,7 +30,7 @@ import Base from "../layouts/Base.astro";
 					</a>
 				</li>
 				<li>
-					<a href="/work" class="arrow-link">
+					<a href="/portfolio" class="arrow-link">
 						Browse the work
 						<svg
 							viewBox="0 0 24 24"

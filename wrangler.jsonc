@@ -1,31 +1,50 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "my-portfolio-site",
+	"name": "greenberry-v2",
 	"main": "./src/worker.ts",
-	"compatibility_date": "2026-02-24",
+	"compatibility_date": "2026-11-29",
 	"compatibility_flags": ["nodejs_compat"],
+	"workers_dev": true,
+	"preview_urls": false,
+	"observability": {
+		"enabled": true,
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "my-portfolio-site",
+			"database_name": "greenberry-v2",
+			"database_id": "b19af41f-0ceb-4d6f-9604-ea46ae0a77c7",
 		},
 	],
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
-			"bucket_name": "my-portfolio-media",
+			"bucket_name": "greenberry-v2-media",
 		},
 	],
-	// Co-editing rooms, one Durable Object per entry being edited
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "99f79e699e8e43dea0b68efcdda4b45e",
+		},
+	],
+	"send_email": [
+		{
+			"name": "EMAIL",
+			"allowed_sender_addresses": ["cms@notify.greenberry.ie"],
+		},
+	],
+	"ratelimits": [
+		{ "name": "ENQUIRY_LIMIT", "namespace_id": "5742945", "simple": { "limit": 5, "period": 60 } },
+	],
+	// EmDash owns the SQLite-backed co-editing rooms.
 	"durable_objects": {
 		"bindings": [{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }],
 	},
 	"exports": {
 		"EmDashRoom": { "type": "durable-object", "storage": "sqlite" },
 	},
-	// Sandboxed plugins require Worker Loader, available on Workers paid plans.
-	"worker_loaders": [{ "binding": "LOADER" }],
-	// General maintenance cron trigger
+	// Add a LOADER binding if you install sandboxed plugins.
 	"triggers": {
 		"crons": ["* * * * *"],
 	},

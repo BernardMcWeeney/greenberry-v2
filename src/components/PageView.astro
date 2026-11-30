@@ -10,9 +10,12 @@ interface Props {
 	/** Without an entry, the page shows `title` and a placeholder. */
 	page?: ContentEntry<Page> | null;
 	title?: string;
+	intro?: string;
+	kicker?: string;
+	showEmpty?: boolean;
 }
 
-const { page, title = page?.data.title } = Astro.props;
+const { page, title = page?.data.title, intro = page?.data.description, kicker, showEmpty = true } = Astro.props;
 const layout = page?.data.layout ?? [];
 const content = page?.data.content;
 // In edit mode an empty body carries edit metadata; render it so the
@@ -44,12 +47,16 @@ const blocksFirst = startsWithHeading(layout);
 		<>
 			<article class="frame page">
 				<header class="page__head">
+					{kicker && <p class="agency-kicker"><span aria-hidden="true"></span>{kicker}</p>}
 					<h1 class="page__title" {...page?.edit.title}>
 						{title}
 					</h1>
+					{intro && (
+						<p class="page__intro" {...page?.edit.description}>{intro}</p>
+					)}
 				</header>
 
-				{(showContent || layout.length === 0) && (
+				{(showContent || (showEmpty && layout.length === 0)) && (
 					<div class="prose prose-hang page__body" {...page?.edit.content}>
 						{showContent ? (
 							<PortableText value={content} />
@@ -74,16 +81,25 @@ const blocksFirst = startsWithHeading(layout);
 	}
 
 	.page__head {
-		margin-block-end: clamp(2.5rem, 1.5rem + 4vw, 6rem);
+		margin-block-end: clamp(2.5rem, 1.5rem + 4vw, 5rem);
 	}
+
+	.page__head .agency-kicker { margin-block-end: 1rem; }
 
 	.page__title {
 		font-size: var(--font-size-title);
 		font-weight: var(--font-weight-display);
-		line-height: var(--leading-none);
+		line-height: .98;
 		letter-spacing: var(--tracking-display);
 		text-wrap: balance;
 		overflow-wrap: anywhere;
+	}
+
+	.page__intro {
+		max-width: 54ch;
+		margin-block-start: 1.4rem;
+		color: var(--color-text-secondary);
+		font-size: var(--font-size-md);
 	}
 
 	.page__body {

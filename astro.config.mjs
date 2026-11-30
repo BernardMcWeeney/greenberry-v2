@@ -1,11 +1,14 @@
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import { d1, r2 } from "@emdash-cms/cloudflare";
+import { cloudflareEmail } from "@emdash-cms/cloudflare/plugins";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
 import { Features } from "lightningcss";
 
 export default defineConfig({
+	site: "https://greenberry.ie",
+	trailingSlash: "ignore",
 	output: "server",
 	adapter: cloudflare(),
 	image: {
@@ -28,6 +31,12 @@ export default defineConfig({
 		emdash({
 			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
+			plugins: [
+				cloudflareEmail({
+					from: { email: "cms@notify.greenberry.ie", name: "Greenberry" },
+					replyTo: "office@greenberry.ie",
+				}),
+			],
 		}),
 	],
 	fonts: [
@@ -35,8 +44,8 @@ export default defineConfig({
 			provider: fontProviders.google(),
 			name: "Host Grotesk",
 			cssVariable: "--font-sans",
-			weights: [400, 500, 600],
-			styles: ["normal", "italic"],
+			weights: ["400 700"],
+			styles: ["normal"],
 			fallbacks: ["sans-serif"],
 		},
 		{

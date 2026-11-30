@@ -10,6 +10,7 @@ import EditorNote from "../components/EditorNote.astro";
 import PageView from "../components/PageView.astro";
 import { layoutDescription } from "../utils/page";
 import { getSelectedWork } from "../utils/selected-work";
+import { SITE_URL } from "../utils/site";
 
 // The seeded menu links to these pages. While the menu links to one that
 // doesn't exist, as on a site set up without sample content, the link shows a
@@ -69,9 +70,9 @@ const placeholderNote =
 
 const seo = page
 	? getSeoMeta(page, {
-			siteUrl: Astro.url.origin,
-			path: `/${page.id}`,
-			defaultDescription: layoutDescription(page.data.layout),
+			siteUrl: SITE_URL,
+			path: `/${encodeURIComponent(page.id)}`,
+			defaultDescription: page.data.description ?? layoutDescription(page.data.layout),
 		})
 	: null;
 ---

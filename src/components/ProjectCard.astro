@@ -111,7 +111,8 @@ const imageSizes =
 	.card__media {
 		display: block;
 		align-self: stretch;
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 1.55;
+		border-radius: var(--radius);
 	}
 
 	.card--wide .card__media {
@@ -126,6 +127,8 @@ const imageSizes =
 		position: absolute;
 		inset: 0;
 	}
+
+	.card__image :global(img) { object-position: center top; }
 
 	.card__link {
 		display: flex;

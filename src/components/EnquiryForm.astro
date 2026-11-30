@@ -1,0 +1,115 @@
+---
+import { ENQUIRY_MESSAGES, ENQUIRY_PATH, ENQUIRY_SERVICES, enquiryMessage } from "../utils/enquiry";
+
+interface Props {
+	heading?: string | null;
+	intro?: string | null;
+}
+
+const { heading, intro } = Astro.props;
+const selectedService = Astro.url.searchParams.get("service") ?? Astro.url.searchParams.get("suite")?.replace(/-websites$/, "");
+const status = enquiryMessage(Astro.url.searchParams.get("enquiry"));
+---
+
+<section class="enquiry" id="enquiry" aria-labelledby="enquiry-title">
+	<h2 id="enquiry-title">{heading || "Request a website quote"}</h2>
+	{intro && <p class="enquiry__intro">{intro}</p>}
+	<form data-enquiry-form method="post" action={ENQUIRY_PATH}>
+		<div class="enquiry__grid">
+			<label>Name <input name="name" autocomplete="name" maxlength="100" required /></label>
+			<label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+			<label>Organisation <span>(optional)</span><input name="organisation" autocomplete="organization" maxlength="120" /></label>
+			<label>Phone <span>(optional)</span><input name="phone" type="tel" autocomplete="tel" maxlength="40" /></label>
+		</div>
+		<label>
+			What do you need?
+			<select name="service" required>
+				<option value="">Choose an option</option>
+				{Object.entries(ENQUIRY_SERVICES).map(([key, label]) => (
+					<option value={key} selected={key === selectedService}>{label}</option>
+				))}
+			</select>
+		</label>
+		<label>
+			Tell us about your project
+			<textarea name="message" rows="4" minlength="10" maxlength="2500" required></textarea>
+		</label>
+		<div hidden>
+			<label>Company website <input name="company_website" tabindex="-1" autocomplete="off" /></label>
+		</div>
+		<button class="agency-button" type="submit">Send my enquiry <span aria-hidden="true">→</span></button>
+		<p class="enquiry__status" role="status" data-fallback={ENQUIRY_MESSAGES.unavailable}>{status ?? ""}</p>
+		<p class="enquiry__privacy">We’ll use your details to reply to your enquiry. <a href="/privacy">Privacy policy</a></p>
+	</form>
+</section>
+
+<script>
+	for (const form of document.querySelectorAll<HTMLFormElement>("[data-enquiry-form]")) {
+		const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+		const status = form.querySelector<HTMLElement>("[role=status]");
+		if (!button || !status) continue;
+		form.addEventListener("submit", async (event) => {
+			event.preventDefault();
+			button.disabled = true;
+			form.setAttribute("aria-busy", "true");
+			status.textContent = "Sending your enquiry…";
+			const body = new URLSearchParams();
+			for (const [name, value] of new FormData(form)) {
+				if (typeof value === "string") body.set(name, value);
+			}
+			try {
+				const response = await fetch(form.action, {
+					method: "POST",
+					headers: { Accept: "application/json" },
+					body,
+				});
+				const result: { message: string } = await response.json();
+				status.textContent = result.message;
+				if (response.ok) form.reset();
+			} catch {
+				status.textContent = status.dataset.fallback ?? "";
+			} finally {
+				form.removeAttribute("aria-busy");
+				button.disabled = false;
+			}
+		});
+	}
+</script>
+
+<style>
+	.enquiry {
+		min-width: 0;
+		padding: clamp(1rem, 3.3vw, 2.3rem);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius);
+		scroll-margin-block: 1rem;
+	}
+	.enquiry h2 { font-size: clamp(1.65rem, 3.2vw, 2.8rem); letter-spacing: -.045em; line-height: 1.08; }
+	.enquiry__intro { margin-block-start: .55rem; color: var(--color-text-secondary); }
+	.enquiry form { display: grid; gap: 1rem; margin-block-start: 1.4rem; }
+	.enquiry__grid { display: grid; gap: 1rem; }
+	.enquiry label { display: block; font-size: .92rem; font-weight: 600; }
+	.enquiry label span { color: var(--color-muted); font-size: .82rem; font-weight: 400; }
+	.enquiry :is(input, select, textarea) {
+		display: block;
+		width: 100%;
+		min-height: 2.8rem;
+		margin-block-start: .35rem;
+		padding: .65rem .75rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: .42rem;
+		background: var(--color-bg);
+		color: var(--color-text);
+		font: inherit;
+		font-weight: 400;
+	}
+	.enquiry textarea { resize: vertical; }
+	.enquiry button { justify-self: start; cursor: pointer; }
+	.enquiry button:disabled { cursor: wait; opacity: .7; }
+	.enquiry__status:empty { position: absolute; }
+	.enquiry__status { color: var(--color-brand); font-weight: 600; }
+	.enquiry__privacy { color: var(--color-muted); font-size: .85rem; }
+	@media (min-width: 520px) {
+		.enquiry__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+</style>

@@ -1,67 +1,44 @@
-# EmDash Portfolio Template (Cloudflare)
+# Greenberry
 
-A visual portfolio for showcasing creative work, built with [EmDash](https://github.com/emdash-cms/emdash) and deployed on Cloudflare Workers with D1 and R2. Project pages with tag filtering, case study layouts, and an RSS feed for new work.
+The Greenberry agency website runs on Astro and EmDash CMS. The Cloudflare adapter serves pages on demand, with the CMS database in D1 and uploaded media in R2.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/emdash-cms/templates/tree/main/portfolio-cloudflare)
+## Run locally
 
-![Portfolio template work page](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/portfolio/latest/work-light-desktop.jpg)
+Use Node.js 24 LTS, or Node.js 22.23.4 or later in the 22.x line.
 
-## What's Included
-
-- Project grid with hover effects
-- Tag-based filtering on the work page
-- Individual project pages with galleries
-- About and contact pages
-- RSS feed for new projects
-- SEO metadata and JSON-LD
-- Dark/light mode
-
-## Pages
-
-| Page | Route |
-|---|---|
-| Homepage | `/` |
-| Work listing | `/work` |
-| Single project | `/work/:slug` |
-| About | `/about` |
-| Contact | `/contact` |
-| RSS | `/rss.xml` |
-| 404 | fallback |
-
-## Screenshots
-
-| | Desktop | Mobile |
-|---|---|---|
-| Light | ![work light desktop](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/portfolio/latest/work-light-desktop.jpg) | ![work light mobile](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/portfolio/latest/work-light-mobile.jpg) |
-| Dark | ![work dark desktop](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/portfolio/latest/work-dark-desktop.jpg) | ![work dark mobile](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/portfolio/latest/work-dark-mobile.jpg) |
-
-## Infrastructure
-
-- **Runtime:** Cloudflare Workers
-- **Database:** D1
-- **Storage:** R2
-- **Framework:** Astro with `@astrojs/cloudflare`
-
-## Local Development
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs database migrations and applies the portfolio seed during setup. The site is available at http://localhost:4321.
+Use the local URL printed by Astro. On a new local database, open `/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin` on that origin to add the Greenberry seed content and sign in as the local development administrator. The regular setup wizard is at `/_emdash/admin`.
 
-## Deploying
+## Edit the site
 
-```bash
-npx wrangler login
+- **Pages → Home → Layout** holds the hero and project previews, website plans, selected work, client testimonials and the enquiry process. From the signed-in homepage, turn on **Edit mode** and click a section to open Layout. Update monthly prices and setup fees in **Services directory**. Update full quotes, excerpts, client images and links in **Client testimonials**. **Pages → Plans → Content** holds the editable comparison table.
+- **Pages → Contact → Layout** controls the quote form heading and whether the form appears.
+- **Projects** holds the case studies and images. Use **Feature on home page** to select the work shown there.
+- **Website Suites** holds the sector pages. **Menus** controls the header navigation, footer call to action and client portal link.
+- The **SEO** panel on a published entry controls its title, description, social image, canonical URL and indexing. Use **Settings → SEO** for the site-wide defaults.
+
+The seed provisions new installations. It does not overwrite content that editors have already saved.
+
+## Cloudflare deployment
+
+The `greenberry-v2` Worker runs in the Greenberry Cloudflare account. It has its own D1 database, R2 media bucket, and KV session namespace. The public preview uses `https://greenberry-v2.greenberry.workers.dev`.
+
+```sh
+npm ci
+npm run typecheck
 npm run deploy
 ```
 
-The first deployment provisions the named D1 database and R2 bucket from `wrangler.jsonc`. See [Deploy to Cloudflare](https://docs.emdashcms.com/deployment/cloudflare/) for production setup, or use the deploy button above.
+Keep the binding names and resource IDs in `wrangler.jsonc` when deploying updates. EmDash applies its core migrations on the first request after an upgrade and keeps content in the existing D1 database. Use the EmDash admin for routine content changes. Apply schema changes to an existing site through EmDash and mirror them in `seed/seed.json` for new installations. Run `npx emdash types` against the updated site and `npx wrangler types` after Worker binding changes.
 
-## See Also
+The first administrator registers a passkey through the EmDash setup wizard. While the `GREENBERRY_SETUP_PASSWORD` Worker secret is set, the wizard has an additional HTTP sign-in with username `greenberry`. After the owner completes setup, remove that temporary secret in the Worker settings. Keep the separate `EMDASH_ENCRYPTION_KEY` in Cloudflare and a secure backup for encrypted plugin settings.
 
-- [Node.js variant](../portfolio) -- same template using SQLite and local file storage
-- [All templates](../)
-- [EmDash documentation](https://docs.emdashcms.com/)
+The production canonical origin is `https://greenberry.ie`. At cutover, bind the live domains to the verified Worker and follow [EmDash’s domain change flow](https://docs.emdashcms.com/guides/change-domain/) to move the admin sign-in. In EmDash, use **Settings → General → Go live** when the site is ready for indexing, then submit `https://greenberry.ie/sitemap.xml` in Search Console. The previous sitemap filenames redirect to the new sitemap.
+
+## Outbound email
+
+EmDash uses Cloudflare Email Sending for account recovery, invitations, and other transactional email. EmDash lists the provider under **Settings → Email**. The contact form also uses the `EMAIL` binding to deliver website enquiries to `office@greenberry.ie` from `cms@notify.greenberry.ie`, with the enquirer as the reply-to address. The `ENQUIRY_LIMIT` binding limits repeated submissions. Local development simulates delivery.

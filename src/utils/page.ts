@@ -4,6 +4,7 @@ type Layout = readonly PageLayoutBlock[] | null | undefined;
 
 /** Block types that render the page heading when they come first. */
 const HEADING_BLOCK_TYPES = new Set<PageLayoutBlock["_type"]>([
+	"agency_hero",
 	"portfolio_statement",
 	"portfolio_contact",
 ]);
@@ -21,7 +22,7 @@ export function startsWithHeading(layout: Layout): boolean {
 export function layoutDescription(layout: Layout): string | undefined {
 	const first = layout?.[0];
 	let text: string | null | undefined;
-	if (first?._type === "portfolio_contact") text = first.intro;
+	if (first?._type === "agency_hero" || first?._type === "portfolio_contact") text = first.intro;
 	else if (first?._type === "portfolio_statement") text = first.text;
 	return text?.replace(/\s+/g, " ").trim() || undefined;
 }

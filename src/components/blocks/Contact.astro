@@ -2,6 +2,7 @@
 import { getSiteSettings } from "emdash";
 import type { BlockComponentProps } from "emdash/ui";
 import type { PageLayoutBlock } from "../../../emdash-env";
+import EnquiryForm from "../EnquiryForm.astro";
 import { getSocialLinks } from "../../utils/social";
 
 type ContactBlock = Extract<PageLayoutBlock, { _type: "portfolio_contact" }>;
@@ -14,6 +15,9 @@ const intro = value.intro?.trim();
 const email = value.email.trim();
 const emailLabel = value.email_label?.trim();
 const details = value.details ?? [];
+const phone = value.phone?.trim();
+const dial = phone?.replace(/[\s()-]/g, "");
+const phoneHref = dial && /^\+?\d{7,16}$/.test(dial) ? `tel:${dial}` : undefined;
 
 const settings = await getSiteSettings();
 const socialLinks = getSocialLinks(settings?.social);
@@ -27,13 +31,22 @@ const emailEnd = emailParts.pop();
 ---
 
 <section class="frame contact">
-	<header class="contact__head">
-		{label && <p class="label">{label}</p>}
-		<Heading class="contact__title">{value.heading}</Heading>
-		{intro && <p class="contact__intro">{intro}</p>}
-	</header>
+	<div class:list={["contact__lead", value.show_enquiry && "contact__lead--enquiry"]}>
+		<header class="contact__head">
+			{label && <p class="agency-kicker"><span aria-hidden="true"></span>{label}</p>}
+			<Heading class="contact__title">{value.heading}</Heading>
+			{intro && <p class="contact__intro">{intro}</p>}
+			{value.show_enquiry && (
+				<div class="contact__direct">
+					<a href={`mailto:${email}`}>{email}</a>
+					{phoneHref && <a href={phoneHref}>{phone}</a>}
+				</div>
+			)}
+		</header>
+		{value.show_enquiry && <EnquiryForm heading={value.form_heading} intro={value.form_intro} />}
+	</div>
 
-	<p class="contact__cta">
+	{!value.show_enquiry && <p class="contact__cta">
 		<a class="contact__email" href={`mailto:${email}`}
 			>{
 				emailParts.map((part) => (
@@ -56,7 +69,7 @@ const emailEnd = emailParts.pop();
 				></span
 			></a
 		>
-	</p>
+	</p>}
 
 	{
 		hasDetails && (
@@ -100,6 +113,24 @@ const emailEnd = emailParts.pop();
 </section>
 
 <style>
+	.contact__lead--enquiry {
+		display: grid;
+		align-items: start;
+		gap: clamp(1.5rem, 5vw, 5.25rem);
+	}
+	.contact__direct {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: .55rem 1.35rem;
+		color: var(--color-brand);
+		font-weight: 600;
+		text-underline-offset: .2em;
+	}
+	@media (min-width: 880px) {
+		.contact__lead--enquiry { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); }
+	}
+
 	.contact__head {
 		display: grid;
 		gap: var(--spacing-lg);

@@ -1,0 +1,145 @@
+---
+import type { BlockComponentProps } from "emdash/ui";
+import { Image } from "emdash/ui";
+import type { PageLayoutAgencyTestimonialsBlock } from "../../../emdash-env";
+import { safeExternalUrl, safeInternalLink } from "../../utils/site";
+
+type Props = BlockComponentProps<PageLayoutAgencyTestimonialsBlock>;
+const { value, blockKey } = Astro.props;
+const headingId = `${encodeURIComponent(blockKey)}-heading`;
+const reviews = safeExternalUrl(value.reviews_url);
+---
+
+<section class="agency-testimonials frame" id={blockKey === "testimonials" ? "testimonials" : undefined} aria-labelledby={headingId}>
+	<header class="agency-section-head">
+		<div>
+			{value.label && <p class="agency-kicker"><span aria-hidden="true"></span>{value.label}</p>}
+			<h2 id={headingId}>{value.heading}</h2>
+		</div>
+		{reviews && value.reviews_label && (
+			<a class="agency-button agency-button--outline" href={reviews}>{value.reviews_label}<span aria-hidden="true">↗</span></a>
+		)}
+	</header>
+	<ul class="agency-testimonials__list">
+		{value.items.map((item) => {
+			const project = safeInternalLink(item.project_url);
+			const website = safeExternalUrl(item.website);
+			const link = project ?? website;
+			const excerpt = item.excerpt?.trim();
+			const hasFullQuote = excerpt && excerpt !== item.quote.trim();
+			return (
+				<li>
+					<figure class="agency-testimonials__item">
+						<figcaption>
+							{item.portrait && (
+								<div class="agency-testimonials__portrait"><Image image={item.portrait} alt="" sizes="48px" /></div>
+							)}
+							<div>
+								<strong>{item.name}</strong>
+								{item.role && <span>{item.role}</span>}
+								{item.organisation && (link
+									? <a href={link}>{item.organisation}</a>
+									: <span>{item.organisation}</span>)}
+							</div>
+						</figcaption>
+						<div class="agency-testimonials__quote">
+							<span class="agency-testimonials__mark" aria-hidden="true">“</span>
+							<blockquote class="agency-testimonials__excerpt"><p>{excerpt || item.quote}</p></blockquote>
+							{hasFullQuote && (
+								<details>
+									<summary>
+										<span class="agency-testimonials__read">Read full testimonial</span>
+										<span class="agency-testimonials__less">Show less</span>
+										<span class="sr-only"> from {item.name}</span>
+									</summary>
+									<blockquote><p>{item.quote}</p></blockquote>
+								</details>
+							)}
+						</div>
+					</figure>
+				</li>
+			);
+		})}
+	</ul>
+</section>
+
+<style>
+	.agency-testimonials__list {
+		display: grid;
+		align-items: start;
+		gap: 1.25rem clamp(1rem, 3vw, 2.65rem);
+		margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+		list-style: none;
+	}
+	.agency-testimonials__item {
+		display: flex;
+		flex-direction: column;
+		gap: 1.2rem;
+		margin: 0;
+		padding-block: 1.1rem 1.35rem;
+		border-block-start: 1px solid var(--color-border);
+	}
+	.agency-testimonials__quote {
+		display: grid;
+		grid-template-columns: 1.8rem minmax(0, 1fr);
+		align-items: start;
+		gap: .5rem;
+	}
+	.agency-testimonials__mark {
+		color: var(--color-brand);
+		font-size: 3.85rem;
+		font-weight: 600;
+		line-height: .9;
+	}
+	.agency-testimonials blockquote {
+		margin: 0;
+		font-size: clamp(1rem, 1.25vw, 1.14rem);
+		line-height: 1.52;
+		white-space: pre-line;
+	}
+	.agency-testimonials details {
+		grid-column: 2;
+		color: var(--color-text);
+	}
+	.agency-testimonials summary {
+		cursor: pointer;
+		color: var(--color-brand);
+		font-size: .89rem;
+		font-weight: 600;
+	}
+	.agency-testimonials details[open] summary { margin-block-end: .6rem; }
+	.agency-testimonials__quote:has(details[open]) .agency-testimonials__excerpt,
+	.agency-testimonials details[open] .agency-testimonials__read,
+	.agency-testimonials details:not([open]) .agency-testimonials__less {
+		display: none;
+	}
+	.agency-testimonials figcaption {
+		display: flex;
+		align-items: center;
+		gap: .75rem;
+		font-size: .84rem;
+		line-height: 1.4;
+	}
+	.agency-testimonials figcaption strong,
+	.agency-testimonials figcaption span,
+	.agency-testimonials figcaption a { display: block; }
+	.agency-testimonials figcaption strong { font-size: .95rem; }
+	.agency-testimonials figcaption span { color: var(--color-muted); }
+	.agency-testimonials figcaption a { color: var(--color-brand); text-underline-offset: .18em; }
+	.agency-testimonials__portrait {
+		flex: none;
+		width: 3.25rem;
+		aspect-ratio: 1;
+		overflow: hidden;
+		border: 1px solid var(--color-border);
+		border-radius: 50%;
+		background: var(--color-fill);
+	}
+	.agency-testimonials__portrait :global(img) { width: 100%; height: 100%; object-fit: cover; }
+	@media (min-width: 540px) {
+		.agency-testimonials__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media (min-width: 980px) {
+		.agency-testimonials__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	}
+</style>

@@ -1,0 +1,52 @@
+---
+import { decodeSlug, getEmDashEntry, getSeoMeta } from "emdash";
+import PageView from "../../components/PageView.astro";
+import Base from "../../layouts/Base.astro";
+import { breadcrumbSchema, SITE_URL } from "../../utils/site";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug || slug.includes(".")) return Astro.rewrite("/404");
+
+const { entry: suite, error, cacheHint } = await getEmDashEntry("suites", slug);
+if (error) return new Response("Could not load this website service", { status: 500 });
+if (!suite) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const path = `/suites/${encodeURIComponent(suite.id)}`;
+const seo = getSeoMeta(suite, {
+	siteUrl: SITE_URL,
+	path,
+	defaultDescription: suite.data.description,
+});
+const { "@context": context, ...breadcrumbs } = breadcrumbSchema([
+	{ name: "Home", path: "/" },
+	{ name: suite.data.title, path },
+]);
+const structuredData = {
+	"@context": context,
+	"@graph": [
+		breadcrumbs,
+		{
+			"@type": "Service",
+			name: suite.data.title,
+			description: seo.description,
+			url: new URL(path, SITE_URL).href,
+			provider: { "@id": `${SITE_URL}/#greenberry` },
+			areaServed: { "@type": "Country", name: "Ireland" },
+		},
+	],
+};
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description}
+	image={seo.ogImage}
+	canonical={seo.canonical}
+	robots={seo.robots}
+	structuredData={structuredData}
+	content={{ collection: "suites", id: suite.data.id, slug: suite.id }}
+>
+	<PageView page={suite} />
+</Base>

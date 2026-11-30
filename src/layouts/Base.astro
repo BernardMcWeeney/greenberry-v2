@@ -3,6 +3,7 @@ import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { Font } from "astro:assets";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../utils/site";
 import { getSocialLinks } from "../utils/social";
 import "../styles/tokens.css";
 import "../styles/prose.css";
@@ -16,6 +17,8 @@ interface Props {
 	canonical?: string | null;
 	robots?: string | null;
 	type?: "website" | "article";
+	agencySchema?: boolean;
+	structuredData?: Record<string, unknown>;
 	content?: { collection: string; id: string; slug?: string | null };
 }
 
@@ -27,12 +30,15 @@ const {
 	canonical,
 	robots,
 	type = "website",
+	agencySchema,
+	structuredData,
 	content,
 } = Astro.props;
-const [settingsResult, menuResult, footerMenuResult] = await Promise.all([
+const [settingsResult, menuResult, footerMenuResult, portalMenuResult] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
 	getMenuWithCacheHint("primary"),
 	getMenuWithCacheHint("footer"),
+	getMenuWithCacheHint("client_portal"),
 ]);
 const settings = settingsResult.data;
 const menu = menuResult.data;
@@ -41,9 +47,10 @@ if (Astro.cache?.enabled) {
 	Astro.cache.set(settingsResult.cacheHint);
 	Astro.cache.set(menuResult.cacheHint);
 	Astro.cache.set(footerMenuResult.cacheHint);
+	Astro.cache.set(portalMenuResult.cacheHint);
 }
 
-const siteTitle = settings?.title || "Studio";
+const siteTitle = settings?.title || SITE_NAME;
 const separator = settings?.seo?.titleSeparator?.trim() || "—";
 const fullTitle = !title
 	? siteTitle
@@ -55,7 +62,8 @@ const fullTitle = !title
 		: `${title} ${separator} ${siteTitle}`;
 const siteLogo = settings?.logo?.url ? settings.logo : null;
 const canonicalUrl =
-	canonical ?? new URL(Astro.url.pathname, Astro.url.origin).href;
+	canonical ?? new URL(Astro.url.pathname, SITE_URL).href;
+const socialImage = image || settings?.seo?.defaultOgImage?.url || new URL("/images/greenberry-social.jpg", SITE_URL).href;
 
 const pageCtx = createPublicPageContext({
 	Astro,
@@ -63,11 +71,11 @@ const pageCtx = createPublicPageContext({
 	pageType: type,
 	title: fullTitle,
 	pageTitle: pageTitle ?? title ?? siteTitle,
-	description: description || settings?.tagline || undefined,
+	description: description || settings?.tagline || SITE_DESCRIPTION,
 	canonical: canonicalUrl,
-	image,
+	image: socialImage,
 	content,
-	seo: { ogImage: image, robots },
+	seo: { ogImage: socialImage, robots },
 	siteName: siteTitle,
 });
 
@@ -94,6 +102,23 @@ function isCurrent(url: string): boolean {
 }
 
 const socialLinks = getSocialLinks(settings?.social);
+const portalLink = portalMenuResult.data?.items.find((item) => item.label.trim());
+const agency = agencySchema ? {
+	"@context": "https://schema.org",
+	"@type": "Organization",
+	"@id": `${SITE_URL}/#greenberry`,
+	name: siteTitle,
+	url: SITE_URL,
+	description: settings?.tagline || SITE_DESCRIPTION,
+	image: socialImage,
+	logo: new URL(siteLogo?.url || "/images/greenberry-mark.png", SITE_URL).href,
+	email: "office@greenberry.ie",
+	telephone: "+353830199860",
+	address: { "@type": "PostalAddress", addressRegion: "Meath", addressCountry: "IE" },
+	areaServed: { "@type": "Country", name: "Ireland" },
+	sameAs: socialLinks.map((link) => link.href),
+} : undefined;
+const jsonLd = agency ?? structuredData;
 
 /** Widths relative to an average lowercase letter; anything else counts as 1. */
 const LETTER_WIDTHS: ReadonlyArray<[RegExp, number]> = [
@@ -132,12 +157,14 @@ const year = new Date().getFullYear();
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-IE">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
+		{!settings?.favicon?.url && <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
+		{jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, "\u003c")} />}
 		<Font cssVariable="--font-sans" preload={[{ style: "normal" }]} />
 		<Font cssVariable="--font-mono" />
 		<link
@@ -270,7 +297,7 @@ const year = new Date().getFullYear();
 							menuItems.length > 0 && (
 								<nav class="site-footer__col" aria-labelledby="footer-index">
 									<h2 id="footer-index" class="label">
-										Index
+										Explore
 									</h2>
 									<ul class="site-footer__links">
 										{menuItems.map((item) => (
@@ -342,7 +369,11 @@ const year = new Date().getFullYear();
 				</div>
 				<div class="site-footer__bottom label">
 					<p>© {year} {siteTitle}</p>
-					<p>Powered by <a href="https://emdashcms.com">EmDash</a></p>
+					<nav class="site-footer__legal" aria-label="Legal and client links">
+						{portalLink && <a href={portalLink.url}>{portalLink.label}</a>}
+						<a href="/privacy">Privacy</a>
+						<a href="/terms">Terms</a>
+					</nav>
 				</div>
 			</div>
 		</footer>
