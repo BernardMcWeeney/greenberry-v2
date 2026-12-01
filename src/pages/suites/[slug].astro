@@ -1,52 +1,54 @@
 ---
 import { decodeSlug, getEmDashEntry, getSeoMeta } from "emdash";
-import PageView from "../../components/PageView.astro";
 import Base from "../../layouts/Base.astro";
-import { breadcrumbSchema, SITE_URL } from "../../utils/site";
+import BrowserPreview from "../../components/BrowserPreview.astro";
+import OfferingDetail from "../../components/OfferingDetail.astro";
+import PageView from "../../components/PageView.astro";
+import { businessMobile, suites } from "../../utils/offerings";
+import { suitePricing } from "../../utils/pricing";
+import { breadcrumbSchema, offeringSchema, projectPath, SITE_URL } from "../../utils/site";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug || slug.includes(".")) return Astro.rewrite("/404");
-
-const { entry: suite, error, cacheHint } = await getEmDashEntry("suites", slug);
-if (error) return new Response("Could not load this website service", { status: 500 });
-if (!suite) return Astro.rewrite("/404");
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-
-const path = `/suites/${encodeURIComponent(suite.id)}`;
-const seo = getSeoMeta(suite, {
-	siteUrl: SITE_URL,
-	path,
-	defaultDescription: suite.data.description,
-});
-const { "@context": context, ...breadcrumbs } = breadcrumbSchema([
-	{ name: "Home", path: "/" },
-	{ name: suite.data.title, path },
+const offering = suites.find((item) => item.slug === slug);
+const [suiteResult, caseResult] = await Promise.all([
+	getEmDashEntry("suites", slug),
+	offering ? getEmDashEntry("projects", offering.project) : undefined,
 ]);
-const structuredData = {
-	"@context": context,
-	"@graph": [
-		breadcrumbs,
-		{
-			"@type": "Service",
-			name: suite.data.title,
-			description: seo.description,
-			url: new URL(path, SITE_URL).href,
-			provider: { "@id": `${SITE_URL}/#greenberry` },
-			areaServed: { "@type": "Country", name: "Ireland" },
-		},
-	],
-};
+if (suiteResult.error) return new Response("Could not load this website suite", { status: 500 });
+const suite = suiteResult.entry;
+if (!suite && !offering) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) {
+	Astro.cache.set(suiteResult.cacheHint ?? { tags: ["suites"] });
+	if (caseResult) Astro.cache.set(caseResult.cacheHint ?? { tags: ["projects"] });
+}
+
+const path = `/suites/${encodeURIComponent(slug)}`;
+const olderTitle = /^(Business|Parish|Club|School) websites in Ireland$/;
+const title = suite?.data.title && !olderTitle.test(suite.data.title) ? suite.data.title : offering?.heading ?? suite?.data.title ?? "Website Suite";
+const intro = suite?.data.description ?? offering?.intro ?? "Managed website design, hosting and support for Irish organisations.";
+const seoTitle = offering?.seoTitle ?? title;
+const socialImage = offering ? new URL(offering.art.src, SITE_URL).href : undefined;
+const seo = suite ? getSeoMeta(suite, { siteUrl: SITE_URL, path, defaultTitle: seoTitle, defaultDescription: intro, defaultOgImage: socialImage }) : undefined;
+const pricing = offering ? { ...suitePricing(offering.key), setupLabel: "setup" as const } : undefined;
+const structuredData = offering && pricing
+	? offeringSchema({ name: seoTitle, label: offering.title, description: intro, path, directory: "suites", pricing })
+	: breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Website Suites", path: "/suites" }, { name: title, path }]);
 ---
 
 <Base
-	title={seo.title}
-	pageTitle={seo.ogTitle}
-	description={seo.description}
-	image={seo.ogImage}
-	canonical={seo.canonical}
-	robots={seo.robots}
-	structuredData={structuredData}
-	content={{ collection: "suites", id: suite.data.id, slug: suite.id }}
+	title={seo?.title ?? seoTitle}
+	pageTitle={seo?.ogTitle}
+	description={seo?.description ?? intro}
+	image={seo?.ogImage ?? socialImage}
+	canonical={seo?.canonical}
+	robots={seo?.robots}
+	{structuredData}
+	content={suite ? { collection: "suites", id: suite.data.id, slug: suite.id } : undefined}
 >
-	<PageView page={suite} />
+	{offering && pricing ? (
+		<OfferingDetail kind="suites" {title} label={offering.title} {intro} service={offering.key} benefits={offering.benefits} questions={offering.questions} {pricing} content={suite?.data.content} edit={suite?.edit}>
+			<BrowserPreview slot="visual" art={offering.art} mobile={offering.key === "business" ? businessMobile : undefined} domain={offering.domain} label={offering.client} href={caseResult?.entry ? projectPath(caseResult.entry.id) : undefined} priority />
+		</OfferingDetail>
+	) : <PageView page={suite} {title} {intro} kicker="Website suites" />}
 </Base>

@@ -1,0 +1,52 @@
+---
+import { decodeSlug, getEmDashEntry, getRequestContext, getSeoMeta } from "emdash";
+import { Image } from "emdash/ui";
+import SiteIcon from "../../components/SiteIcon.astro";
+import Base from "../../layouts/Base.astro";
+import BrowserPreview from "../../components/BrowserPreview.astro";
+import OfferingDetail from "../../components/OfferingDetail.astro";
+import { serviceEnquiryValue } from "../../utils/enquiry";
+import { absoluteImageUrl } from "../../utils/media";
+import { carePlans, careSetup, mailboxRate } from "../../utils/pricing";
+import { getServicePresentation } from "../../utils/services";
+import { offeringSchema, projectPath, safeExternalUrl, servicePath, SITE_URL } from "../../utils/site";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug || slug.includes(".")) return Astro.rewrite("/404");
+const { entry, error, cacheHint } = await getEmDashEntry("services", slug, { references: { related_project: true } });
+if (error) return new Response("Could not load this service", { status: 500 });
+if (!entry) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const { title: label, heading, description: intro, featured_image: image, features, questions, content } = entry.data;
+const title = heading?.trim() || label;
+const presentation = getServicePresentation(entry.id);
+const path = servicePath(entry.id);
+const socialImage = image ? absoluteImageUrl(image, SITE_URL) : undefined;
+const seo = getSeoMeta(entry, { siteUrl: SITE_URL, path, defaultTitle: presentation?.seoTitle ?? label, defaultDescription: intro, defaultOgImage: socialImage });
+const pricing = entry.id === "care" ? { plans: carePlans, setup: careSetup, setupLabel: "onboarding" as const } : undefined;
+const unitRate = entry.id === "email" ? mailboxRate : undefined;
+const project = entry.references?.related_project?.entries[0];
+const projectTitle = project?.data.title;
+const caseHref = project ? projectPath(project.id) : undefined;
+const website = safeExternalUrl(project?.data.url);
+const domain = website ? new URL(website).hostname : undefined;
+const structuredData = offeringSchema({ name: seo.title, label, description: seo.description || intro || title, path, directory: "services", pricing, unitRate });
+const showVisual = Boolean(image || getRequestContext()?.editMode);
+---
+
+<Base title={seo.title} pageTitle={seo.ogTitle} description={seo.description ?? intro} image={seo.ogImage ?? socialImage} canonical={seo.canonical} robots={seo.robots} content={{ collection: "services", id: entry.data.id, slug: entry.id }} {structuredData}>
+	<OfferingDetail kind="services" {title} {label} {intro} titleField={heading?.trim() ? "heading" : "title"} hasVisual={showVisual} service={serviceEnquiryValue(entry.id)} benefits={features ?? []} questions={questions ?? []} {pricing} {unitRate} priceNote={presentation?.priceNote} {content} edit={entry.edit}>
+		{showVisual && <div slot="visual" {...entry.edit.featured_image}>
+			{image && (presentation?.browserPreview ? (
+				<BrowserPreview {image} {domain} label={projectTitle} href={caseHref} priority />
+			) : (
+				<figure class="overflow-hidden rounded-panel border border-hairline bg-panel">
+					<Image image={image} class="aspect-[1.65] w-full object-cover" sizes="(min-width: 1440px) 656px, (min-width: 920px) 44vw, 90vw" priority />
+					{caseHref && <figcaption class="px-4 py-3 text-sm sm:px-5"><a class="arrow-link w-full justify-between" href={caseHref}>{projectTitle} <SiteIcon name="external" size={17} /></a></figcaption>}
+				</figure>
+			))}
+			{!image && <div class="rounded-panel border border-dashed border-hairline-strong p-6 text-secondary">Add a featured image</div>}
+		</div>}
+	</OfferingDetail>
+</Base>

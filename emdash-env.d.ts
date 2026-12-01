@@ -3,7 +3,7 @@
 
 /// <reference types="emdash/locals" />
 
-import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
+import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock, ReferencePage } from "emdash";
 
 export interface Project {
   id: string;
@@ -12,12 +12,9 @@ export interface Project {
   title: string;
   featured_image: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
   summary?: string;
-  client?: string;
-  year?: string;
   url?: string;
   featured?: boolean;
   content?: PortableTextBlock[];
-  gallery?: { "image": { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } }; "caption"?: string | null }[];
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -26,82 +23,6 @@ export interface Project {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
-export interface PageLayoutPortfolioStatementV1Block {
-  _type: "portfolio_statement";
-  _version: 1;
-  _key: string;
-  "text": string;
-  "label"?: string | null;
-}
-
-export type PageLayoutPortfolioStatementBlock = PageLayoutPortfolioStatementV1Block;
-
-export interface PageLayoutPortfolioSelectedWorkV1Block {
-  _type: "portfolio_selected_work";
-  _version: 1;
-  _key: string;
-  "heading": string;
-}
-
-export type PageLayoutPortfolioSelectedWorkBlock = PageLayoutPortfolioSelectedWorkV1Block;
-
-export interface PageLayoutPortfolioClientsV1Block {
-  _type: "portfolio_clients";
-  _version: 1;
-  _key: string;
-  "heading": string;
-  "clients": { "name": string }[];
-}
-
-export type PageLayoutPortfolioClientsBlock = PageLayoutPortfolioClientsV1Block;
-
-export interface PageLayoutPortfolioContactV1Block {
-  _type: "portfolio_contact";
-  _version: 1;
-  _key: string;
-  "heading": string;
-  "label"?: string | null;
-  "intro"?: string | null;
-  "email": string;
-  "email_label"?: string | null;
-  "details"?: { "label": string; "text": string; "note"?: string | null }[] | null;
-}
-
-export type PageLayoutPortfolioContactBlock = PageLayoutPortfolioContactV1Block;
-
-export interface PageLayoutAgencyHeroV1Block {
-  _type: "agency_hero";
-  _version: 1;
-  _key: string;
-  "label"?: string | null;
-  "heading": string;
-  "accent"?: string | null;
-  "intro": string;
-  "primary_label"?: string | null;
-  "primary_url"?: string | null;
-  "secondary_label"?: string | null;
-  "secondary_url"?: string | null;
-  "artwork"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null;
-}
-
-export type PageLayoutAgencyHeroBlock = PageLayoutAgencyHeroV1Block;
-
-export interface PageLayoutAgencyServicesV1Block {
-  _type: "agency_services";
-  _version: 1;
-  _key: string;
-  "label"?: string | null;
-  "heading": string;
-  "intro"?: string | null;
-  "items": { "title": string; "description": string; "url"?: string | null }[];
-  "link_label"?: string | null;
-  "link_url"?: string | null;
-}
-
-export type PageLayoutAgencyServicesBlock = PageLayoutAgencyServicesV1Block;
-
-export type PageLayoutBlock = PageLayoutPortfolioStatementBlock | PageLayoutPortfolioSelectedWorkBlock | PageLayoutPortfolioClientsBlock | PageLayoutPortfolioContactBlock | PageLayoutAgencyHeroBlock | PageLayoutAgencyServicesBlock;
-
 export interface Page {
   id: string;
   slug: string | null;
@@ -109,7 +30,6 @@ export interface Page {
   title: string;
   description?: string;
   content?: PortableTextBlock[];
-  layout?: PageLayoutBlock[];
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -133,10 +53,56 @@ export interface Suite {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface Service {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  heading?: string;
+  description?: string;
+  featured_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  features?: { "title": string; "text": string }[];
+  questions?: { "question": string; "answer": string }[];
+  content?: PortableTextBlock[];
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface Testimonial {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  client_name?: string;
+  organisation?: string;
+  quote: string;
+  client_logo?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  project_slug?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface ServiceReferences {
+  related_project: ReferencePage<Project>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
     projects: Project;
     pages: Page;
     suites: Suite;
+    services: Service;
+    testimonials: Testimonial;
+  }
+  interface EmDashCollectionReferences {
+    services: ServiceReferences;
   }
 }

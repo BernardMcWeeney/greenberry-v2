@@ -1,0 +1,52 @@
+---
+import { getEmDashEntry, getSeoMeta } from "emdash";
+import Base from "../layouts/Base.astro";
+import { servicePath, SITE_URL } from "../utils/site";
+import { suiteLinks } from "../utils/offerings";
+import { getServices } from "../utils/services";
+import ExtraContent from "./ExtraContent.astro";
+import OfferingGrid from "./OfferingGrid.astro";
+import SalesHero from "./SalesHero.astro";
+import SiteIcon from "./SiteIcon.astro";
+
+interface Props {
+	kind: "suites" | "services";
+	heading: string;
+	description: string;
+	seoTitle: string;
+	legacyTitle: string;
+}
+const { kind, heading, description, seoTitle, legacyTitle } = Astro.props;
+const [{ entry, error, cacheHint }, services] = await Promise.all([
+	getEmDashEntry("pages", kind),
+	kind === "services" ? getServices() : undefined,
+]);
+if (error) throw error;
+if (services?.error) throw services.error;
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint ?? { tags: ["pages"] });
+	if (services) Astro.cache.set(services.cacheHint ?? { tags: ["services"] });
+}
+const intro = entry?.data.title && entry.data.title !== legacyTitle ? entry.data.description ?? description : description;
+const title = entry?.data.title && entry.data.title !== legacyTitle ? entry.data.title : heading;
+const seo = entry ? getSeoMeta(entry, { siteUrl: SITE_URL, path: `/${kind}`, defaultTitle: seoTitle, defaultDescription: intro }) : undefined;
+const links = services ? services.entries.map(({ id, data }) => ({ title: data.title, href: servicePath(id) })) : suiteLinks;
+const structuredData = {
+	"@context": "https://schema.org",
+	"@type": "CollectionPage",
+	name: title,
+	url: new URL(`/${kind}`, SITE_URL).href,
+	mainEntity: {
+		"@type": "ItemList",
+		itemListElement: links.map(({ title, href }, index) => ({ "@type": "ListItem", position: index + 1, name: title, url: new URL(href, SITE_URL).href })),
+	},
+};
+---
+
+<Base title={seo?.title ?? seoTitle} pageTitle={seo?.ogTitle} description={seo?.description ?? intro} image={seo?.ogImage} canonical={seo?.canonical} robots={seo?.robots} {structuredData} content={entry ? { collection: "pages", id: entry.data.id, slug: entry.id } : undefined}>
+	<SalesHero {title} {intro} label={kind === "suites" ? "Website suites" : "Services"} edit={entry?.edit}>
+		<a class="agency-button agency-button--outline" href={kind === "suites" ? "/plans" : "/contact"}>{kind === "suites" ? "Compare plans" : "Ask about a service"} <SiteIcon name="arrow" size={17} /></a>
+	</SalesHero>
+	<OfferingGrid {kind} />
+	<ExtraContent content={entry?.data.content} edit={entry?.edit} />
+</Base>

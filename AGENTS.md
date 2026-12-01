@@ -70,7 +70,7 @@ On wide screens with a mouse or trackpad, hovering or focusing a row on `/work` 
 
 Projects are ordered newest first by publication date on `/work`, in Selected work, for the next-project link and in the RSS feed. To place an older project correctly, set its publication date in the project editor's Publish panel.
 
-Selected work shows the featured projects, newest first, up to 12, or the six newest when no project is featured. Editors feature a project with the **Feature on home page** switch in the project editor. The field defaults to off, so once any project is featured, a project created through the API or MCP appears there only when its data sets `featured: true`.
+Selected work shows up to 12 published projects with **Feature on home page** enabled, newest first. Publish changes to the switch in the project editor to update the homepage. Projects created through the API or MCP can opt in with `featured: true`.
 
 Site settings drive the identity:
 

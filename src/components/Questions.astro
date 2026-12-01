@@ -1,0 +1,28 @@
+---
+import type { Question } from "../utils/offerings";
+import SiteIcon from "./SiteIcon.astro";
+
+interface Props { items: readonly Question[]; title?: string }
+const { items, title = "Questions before you start?" } = Astro.props;
+---
+
+{items.length > 0 && (
+	<section class="frame mt-section grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12" aria-labelledby="questions-heading">
+		<h2 id="questions-heading" class="title-section">{title}</h2>
+		<div class="border-t border-hairline-strong">
+			{items.map(({ question, answer }) => (
+				<details class="question border-b border-hairline-strong">
+					<summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 text-lg leading-snug font-semibold">
+						{question}<span class="flex shrink-0"><SiteIcon name="chevron" size={17} /></span>
+					</summary>
+					<p class="max-w-[59ch] pb-4 text-secondary">{answer}</p>
+				</details>
+			))}
+		</div>
+	</section>
+)}
+
+<style>
+	.question summary::-webkit-details-marker { display: none; }
+	.question[open] summary span { rotate: 180deg; }
+</style>

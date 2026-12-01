@@ -1,11 +1,12 @@
 ---
-import type { EditProxy, MediaValue } from "emdash";
+import { getRequestContext, type EditProxy, type MediaValue } from "emdash";
 import { Image } from "emdash/ui";
 
 interface Props {
 	title: string;
 	href: string;
 	featuredImage?: MediaValue | null;
+	description?: string;
 	client?: string;
 	year?: string;
 	/** Discipline labels */
@@ -28,6 +29,7 @@ const {
 	title,
 	href,
 	featuredImage,
+	description,
 	client,
 	year,
 	tags = [],
@@ -44,6 +46,7 @@ const Heading = `h${headingLevel}` as const;
 const titleId = `${idPrefix}-${encodeURIComponent(href)}`;
 const number = index === undefined ? null : String(index).padStart(2, "0");
 const disciplines = tags.filter(Boolean).join(", ");
+const showMedia = Boolean(featuredImage || getRequestContext()?.editMode);
 const imageSizes =
 	sizes ??
 	(layout === "wide"
@@ -51,21 +54,14 @@ const imageSizes =
 		: "(min-width: 1680px) 800px, (min-width: 768px) 50vw, 100vw");
 ---
 
-<article class:list={["card", "media-group", `card--${layout}`]}>
-	<a href={href} class="card__media media" tabindex="-1" aria-hidden="true">
-		<div class="card__image" {...edit?.featured_image}>
-			{
-				featuredImage && (
-					<Image
-						image={featuredImage}
-						alt=""
-						sizes={imageSizes}
-						priority={priority}
-					/>
-				)
-			}
-		</div>
-	</a>
+<article class:list={["card", "media-group", `card--${layout}`, !showMedia && "card--text"]}>
+	{showMedia && (
+		<a href={href} class="card__media media" tabindex="-1" aria-hidden="true">
+			<div class="card__image" {...edit?.featured_image}>
+				{featuredImage && <Image image={featuredImage} alt="" sizes={imageSizes} {priority} />}
+			</div>
+		</a>
+	)}
 	<a href={href} class="card__link" aria-labelledby={titleId}>
 		{
 			number && (
@@ -95,6 +91,7 @@ const imageSizes =
 					</p>
 				)
 			}
+			{description && <p class="card__description" {...edit?.summary}>{description}</p>}
 		</div>
 	</a>
 </article>
@@ -140,6 +137,12 @@ const imageSizes =
 		text-decoration: none;
 	}
 
+	.card--text .card__link {
+		align-self: stretch;
+		padding-block-start: 1.125rem;
+		border-block-start: 1px solid var(--color-border);
+	}
+
 	.card__index {
 		flex: none;
 	}
@@ -179,6 +182,8 @@ const imageSizes =
 		content: "·" / "";
 		margin-inline: 0.5em;
 	}
+
+	.card__description { max-width: 46ch; margin-block-start: .2rem; color: var(--color-text-secondary); font-size: .95rem; line-height: 1.45; }
 
 	.card__year {
 		font-family: var(--font-label);

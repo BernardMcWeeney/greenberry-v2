@@ -1,0 +1,158 @@
+---
+import { suiteLinks } from "../utils/offerings";
+import { PORTFOLIO_PATH } from "../utils/site";
+import SiteIcon from "./SiteIcon.astro";
+
+interface Props {
+	siteTitle: string;
+	logo?: { url?: string; width?: number | null; height?: number | null } | null;
+	portalUrl: string;
+	isLoggedIn: boolean;
+	serviceLinks: { title: string; href: string }[];
+}
+const { siteTitle, logo, portalUrl, isLoggedIn, serviceLinks } = Astro.props;
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const links = [
+	{ title: "Home", href: "/" },
+	{ title: "About", href: "/about" },
+	{ title: "Suites", href: "/suites", children: suiteLinks },
+	{ title: "Services", href: "/services", children: serviceLinks },
+	{ title: "Our Work", href: PORTFOLIO_PATH },
+	{ title: "Contact", href: "/contact" },
+];
+---
+
+<header class="greenberry-header" data-site-header>
+	<div class="frame greenberry-header__inner">
+		<a class="greenberry-brand" href="/" aria-label={`${siteTitle} home`}>
+			{logo?.url ? (
+				<>
+					<svg class="greenberry-brand__logo-filter" width="0" height="0" aria-hidden="true" focusable="false">
+						<defs>
+							<filter id="greenberry-header-logo-tint" color-interpolation-filters="sRGB">
+								<feFlood flood-color="currentColor" />
+								<feComposite in2="SourceAlpha" operator="in" />
+							</filter>
+						</defs>
+					</svg>
+					<img class="greenberry-brand__logo" src={logo.url} alt="" width={logo.width ?? undefined} height={logo.height ?? undefined} />
+				</>
+			) : (
+				<span class="greenberry-brand__mark" aria-hidden="true"></span>
+			)}
+			<span>{siteTitle}</span>
+		</a>
+		<button class="greenberry-header__toggle" type="button" aria-expanded="false" aria-controls="greenberry-nav">
+			<SiteIcon name="menu" /> Menu
+		</button>
+		<div class="greenberry-header__nav" id="greenberry-nav">
+			<nav aria-label="Main">
+				<ul class="greenberry-header__links">
+					{links.map(({ title, href, children }) => (
+						<li class:list={["greenberry-header__item", path.startsWith(`${href}/`) && "is-current"]}>
+							<a href={href} aria-current={path === href ? "page" : undefined}>{title}</a>
+							{children && children.length > 0 && (
+								<details class="greenberry-header__dropdown" name="greenberry-header-submenu">
+									<summary aria-label={`${title} pages`}><SiteIcon name="chevron" size={14} /></summary>
+									<ul>
+										{children.map((child) => <li><a href={child.href} aria-current={path === child.href ? "page" : undefined}>{child.title}<SiteIcon name="arrow" size={15} /></a></li>)}
+									</ul>
+								</details>
+							)}
+						</li>
+					))}
+				</ul>
+			</nav>
+			<div class="greenberry-header__actions">
+				{isLoggedIn && <a class="greenberry-header__portal" href="/_emdash/admin">Admin</a>}
+				<a class="greenberry-header__portal" href={portalUrl}>Client Portal <SiteIcon name="external" size={14} /></a>
+				<a class="agency-button agency-button--accent" href="/contact">Start Now <SiteIcon name="arrow" size={17} /></a>
+			</div>
+		</div>
+	</div>
+</header>
+
+<script is:inline>
+	const header = document.querySelector("[data-site-header]");
+	const toggle = header?.querySelector(".greenberry-header__toggle");
+	if (header && toggle) {
+		header.dataset.enhanced = "true";
+		const menus = [...header.querySelectorAll(".greenberry-header__dropdown")];
+		menus.forEach((menu) => {
+			const item = menu.parentElement;
+			let hovered = false;
+			item.addEventListener("pointerenter", (event) => {
+				if (event.pointerType !== "mouse") return;
+				hovered = true;
+				menu.open = true;
+			});
+			item.addEventListener("pointerleave", (event) => {
+				if (event.pointerType !== "mouse") return;
+				hovered = false;
+				if (!menu.contains(document.activeElement)) menu.open = false;
+			});
+			item.addEventListener("focusout", (event) => {
+				if (!hovered && !item.contains(event.relatedTarget)) menu.open = false;
+			});
+		});
+		toggle.addEventListener("click", () => {
+			const expanded = toggle.getAttribute("aria-expanded") === "true";
+			toggle.setAttribute("aria-expanded", String(!expanded));
+			if (expanded) menus.forEach((menu) => { menu.open = false; });
+		});
+		document.addEventListener("click", (event) => {
+			menus.forEach((menu) => {
+				if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+			});
+		});
+		header.addEventListener("keydown", (event) => {
+			if (event.key !== "Escape") return;
+			const menu = menus.find((item) => item.open);
+			if (menu) {
+				const focusInMenu = menu.contains(document.activeElement);
+				menu.open = false;
+				if (focusInMenu) menu.querySelector("summary")?.focus();
+			} else if (toggle.getAttribute("aria-expanded") === "true" && toggle.getClientRects().length > 0) {
+				toggle.setAttribute("aria-expanded", "false");
+				toggle.focus();
+			}
+		});
+	}
+</script>
+
+<style>
+	.greenberry-header { position: relative; z-index: 3; border-bottom: 1px solid var(--color-border); }
+	.greenberry-header__inner { display: flex; align-items: center; gap: clamp(1.25rem, 3vw, 3.75rem); min-height: 5.1rem; }
+	.greenberry-header__nav { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 1rem; }
+	.greenberry-header__links, .greenberry-header__actions { display: flex; align-items: center; gap: clamp(.85rem, 1.65vw, 1.65rem); }
+	.greenberry-header__links, .greenberry-header__dropdown ul { list-style: none; }
+	.greenberry-header__item { display: flex; align-items: center; position: relative; }
+	.greenberry-header__item > a, .greenberry-header__portal, .greenberry-header__dropdown a { font-size: .94rem; font-weight: 580; text-decoration: none; white-space: nowrap; }
+	.greenberry-header__item > a:is(:hover, :focus-visible), .greenberry-header__portal:is(:hover, :focus-visible),
+	.greenberry-header__item a[aria-current], .greenberry-header__item.is-current > a { text-decoration: underline; text-decoration-color: var(--color-brand); text-decoration-thickness: 2px; text-underline-offset: .35em; }
+	.greenberry-header__item > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+	.greenberry-header__portal { display: inline-flex; align-items: center; gap: .25rem; }
+	.greenberry-header__actions .agency-button { white-space: nowrap; }
+	.greenberry-header__dropdown summary { display: grid; place-items: center; min-width: 1.65rem; min-height: 2.75rem; list-style: none; cursor: pointer; }
+	.greenberry-header__dropdown summary::-webkit-details-marker { display: none; }
+	.greenberry-header__dropdown[open] summary :global(svg) { rotate: 180deg; }
+	.greenberry-header__dropdown ul { position: absolute; inset: 100% auto auto -.65rem; min-width: 12rem; padding: .3rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: .75rem; }
+	.greenberry-header__dropdown a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; padding: .35rem .65rem; border-radius: .4rem; }
+	.greenberry-header__dropdown a:is(:hover, :focus-visible) { background: var(--color-fill); }
+	.greenberry-header__toggle { display: none; }
+	@media (max-width: 1080px) {
+		.greenberry-header__inner { min-height: 4.4rem; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-block: .6rem; }
+		.greenberry-header__nav { flex: 0 0 100%; padding-block: .8rem; border-top: 1px solid var(--color-border); margin-block-start: .6rem; }
+		[data-enhanced] .greenberry-header__toggle { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .35rem .7rem; border: 1px solid var(--color-border); border-radius: 100vw; background: transparent; cursor: pointer; }
+		[data-enhanced] .greenberry-header__toggle[aria-expanded="false"] + .greenberry-header__nav { display: none; }
+	}
+	@media (max-width: 760px) {
+		.greenberry-header__nav, .greenberry-header__links { display: block; }
+		.greenberry-header__item { flex-wrap: wrap; }
+		.greenberry-header__item > a { font-size: 1.03rem; }
+		.greenberry-header__dropdown { display: contents; }
+		.greenberry-header__dropdown summary { min-width: 2.75rem; }
+		.greenberry-header__dropdown ul { position: static; flex-basis: 100%; margin: 0 0 .45rem .65rem; }
+		.greenberry-header__actions { flex-wrap: wrap; border-top: 1px solid var(--color-border); margin-top: .55rem; padding-top: .85rem; }
+	}
+</style>

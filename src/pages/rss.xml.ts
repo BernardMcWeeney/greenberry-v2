@@ -1,12 +1,12 @@
 import type { APIRoute } from "astro";
 import { getEmDashCollection, getSiteSettings } from "emdash";
-import { escapeXml, projectPath, SITE_NAME, SITE_URL } from "../utils/site";
+import { escapeXml, getSiteTagline, projectPath, SITE_NAME, SITE_URL } from "../utils/site";
 
 export const GET: APIRoute = async () => {
 	const siteUrl = SITE_URL;
 	const settings = await getSiteSettings();
 	const siteTitle = settings?.title || SITE_NAME;
-	const siteDescription = settings?.tagline || siteTitle;
+	const siteDescription = getSiteTagline(settings?.tagline);
 
 	const { entries: projects } = await getEmDashCollection("projects", {
 		orderBy: { published_at: "desc" },

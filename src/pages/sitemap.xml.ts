@@ -1,13 +1,23 @@
 import type { APIRoute } from "astro";
 import { getEmDashCollection, getEmDashEntry, getRequestContext, getSeoMeta, runWithContext } from "emdash";
+import { legalPageLinks } from "../utils/legal-pages";
+import { suites } from "../utils/offerings";
+import { legacyServiceSlugs } from "../utils/services";
 import { absoluteImageUrl } from "../utils/media";
-import { escapeXml, projectPath, SITE_URL } from "../utils/site";
+import { escapeXml, projectPath, servicePath, SITE_URL } from "../utils/site";
 
-const collections = ["pages", "projects", "suites"] as const;
-const reservedPageSlugs = new Set(["404", "work"]);
+const collections = ["pages", "projects", "suites", "services"] as const;
+const suiteArtwork = new Map<string, string>(suites.map(({ slug, art }) => [`/suites/${slug}`, art.src]));
+const legalPaths = legalPageLinks.map(({ href }) => href);
+const builtInPaths = [
+	"/", "/about", "/contact", "/plans", "/portfolio", "/services", "/suites",
+	...suiteArtwork.keys(), ...legalPaths,
+];
+const reservedPageSlugs = new Set(["404", "work", ...legacyServiceSlugs, ...legalPaths.map((path) => path.slice(1))]);
 
 async function collectionUrls(collection: (typeof collections)[number]) {
 	const urls: string[] = [];
+	const configuredPaths: string[] = [];
 	let cursor: string | undefined;
 
 	do {
@@ -28,11 +38,15 @@ async function collectionUrls(collection: (typeof collections)[number]) {
 			const slug = encodeURIComponent(entry.id);
 			const path =
 				collection === "projects" ? projectPath(entry.id) :
+				collection === "services" ? servicePath(entry.id) :
 				collection === "suites" ? `/suites/${slug}` :
 				entry.id === "home" ? "/" : `/${slug}`;
+			configuredPaths.push(path);
 			const url = new URL(path, SITE_URL).href;
+			const artwork = suiteArtwork.get(path);
 			const image = "featured_image" in entry.data && entry.data.featured_image
-				? absoluteImageUrl(entry.data.featured_image, SITE_URL) : undefined;
+				? absoluteImageUrl(entry.data.featured_image, SITE_URL)
+				: artwork ? new URL(artwork, SITE_URL).href : undefined;
 			const seo = getSeoMeta(entry, { siteUrl: SITE_URL, path, defaultOgImage: image });
 			if (seo.robots?.includes("noindex") || (seo.canonical && seo.canonical !== url)) continue;
 
@@ -44,7 +58,7 @@ async function collectionUrls(collection: (typeof collections)[number]) {
 		cursor = result.nextCursor;
 	} while (cursor);
 
-	return urls;
+	return { urls, configuredPaths };
 }
 
 export const GET: APIRoute = async () => {
@@ -54,7 +68,11 @@ export const GET: APIRoute = async () => {
 		const results = context
 			? await runWithContext({ ...context, editMode: false, preview: undefined }, collect)
 			: await collect();
-		const urls = results.flat();
+		const configuredPaths = new Set(results.flatMap((result) => result.configuredPaths));
+		const urls = results.flatMap((result) => result.urls);
+		for (const path of builtInPaths) {
+			if (!configuredPaths.has(path)) urls.push(`<url><loc>${escapeXml(new URL(path, SITE_URL).href)}</loc></url>`);
+		}
 		const body = [
 			'<?xml version="1.0" encoding="UTF-8"?>',
 			'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',

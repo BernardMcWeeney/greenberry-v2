@@ -1,6 +1,6 @@
 ---
 import type { BlockComponentProps } from "emdash/ui";
-import type { PageLayoutBlock } from "../../../emdash-env";
+import type { PageLayoutBlock } from "../../utils/legacy-content";
 
 type StatementBlock = Extract<PageLayoutBlock, { _type: "portfolio_statement" }>;
 type Props = BlockComponentProps<StatementBlock>;

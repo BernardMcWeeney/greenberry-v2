@@ -1,0 +1,49 @@
+---
+import type { EditProxy } from "emdash";
+
+interface Props {
+	label: string;
+	title: string;
+	accent?: string;
+	subtitle?: string;
+	intro?: string | null;
+	edit?: EditProxy;
+	introField?: string;
+	titleField?: string;
+	hasVisual?: boolean;
+}
+const { label, title, accent, subtitle, intro, edit, introField = "description", titleField = "title" } = Astro.props;
+const hasVisual = Astro.props.hasVisual ?? Astro.slots.has("visual");
+---
+
+<section class:list={["frame sales-hero pt-heading", hasVisual ? "sales-hero--split" : "sales-hero--wide"]}>
+	<div class="sales-hero__copy min-w-0">
+		<slot name="label"><p class="agency-kicker"><span aria-hidden="true"></span>{label}</p></slot>
+		<h1 class="sales-hero__title mt-4 sm:mt-5" {...edit?.[titleField]}>{title}{accent && <> <em class="block font-[inherit] not-italic">{accent}</em></>}</h1>
+		{subtitle && <p class="sales-hero__subtitle mt-5 sm:mt-6">{subtitle}</p>}
+		{hasVisual && intro && <p class:list={["sales-hero__intro", subtitle ? "mt-2" : "mt-5 sm:mt-6"]} {...edit?.[introField]}>{intro}</p>}
+		{hasVisual && Astro.slots.has("default") && <div class="mt-6 sm:mt-7"><slot /></div>}
+	</div>
+	{hasVisual ? (
+		<div class="min-w-0"><slot name="visual" /></div>
+	) : (
+		<div class="sales-hero__side min-w-0">
+			{intro && <p class="sales-hero__intro" {...edit?.[introField]}>{intro}</p>}
+			{Astro.slots.has("default") && <div class:list={[intro && "mt-5"]}><slot /></div>}
+		</div>
+	)}
+</section>
+
+<style>
+	.sales-hero { display: grid; align-items: center; gap: clamp(1.7rem, 3.8vw, 4rem); }
+	.sales-hero__title { font-size: clamp(2.6rem, 5.2vw, 5.65rem); line-height: .96; letter-spacing: -.054em; text-wrap: initial; }
+	.sales-hero__title em { color: var(--color-brand); }
+	.sales-hero__subtitle { font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: var(--font-weight-heading); line-height: 1.2; }
+	.sales-hero__intro { max-width: 48ch; font-size: clamp(1.05rem, 1.65vw, 1.28rem); line-height: 1.48; color: var(--color-text-secondary); }
+	.sales-hero--wide .sales-hero__title { max-width: 15ch; font-size: clamp(3rem, 6vw, 6.35rem); }
+	@media (min-width: 920px) {
+		.sales-hero--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); }
+		.sales-hero--wide { grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); align-items: end; }
+		.sales-hero__side { padding-block-end: .25rem; }
+	}
+</style>

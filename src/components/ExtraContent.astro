@@ -1,0 +1,14 @@
+---
+import { getEditMeta, type EditProxy, type PortableTextBlock } from "emdash";
+import { PortableText } from "emdash/ui";
+
+interface Props { content?: PortableTextBlock[] | null; edit?: EditProxy }
+const { content, edit } = Astro.props;
+const editable = content && getEditMeta(content);
+---
+
+{(content?.length || editable) ? (
+	<div class="frame mt-section">
+		<div class="prose prose-hang" {...edit?.content}><PortableText value={content} /></div>
+	</div>
+) : null}

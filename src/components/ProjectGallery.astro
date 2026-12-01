@@ -1,0 +1,113 @@
+---
+import type { EditProxy } from "emdash";
+import { Image } from "emdash/ui";
+import { absoluteImageUrl } from "../utils/media";
+import type { ProjectPicture } from "../utils/project-media";
+import { safeExternalUrl } from "../utils/site";
+import SiteIcon from "./SiteIcon.astro";
+
+interface Props {
+	pictures: ProjectPicture[];
+	project: string;
+	domain?: string;
+	edit?: EditProxy;
+}
+const { pictures, project, domain, edit } = Astro.props;
+const initialView = Math.max(0, pictures.findIndex((_, index) => String(index + 1) === Astro.url.searchParams.get("image")));
+const sizes = "(min-width: 1440px) 605px, (min-width: 920px) 43vw, 90vw";
+const images = pictures.map(({ image, caption }, index) => {
+	let fullSize: string | undefined;
+	try {
+		fullSize = safeExternalUrl(absoluteImageUrl(image, Astro.url.origin));
+	} catch {
+		// A legacy media value may still render via its provider.
+	}
+	return { image, title: caption?.trim() || (index === 0 ? "Project cover" : image.alt?.trim() || `Image ${index + 1}`), fullSize };
+});
+---
+
+{images.length > 0 && (
+	<section class="project-gallery min-w-0 overflow-hidden rounded-panel border border-hairline bg-panel" data-project-gallery aria-label={`Images for ${project}`}>
+		{domain && <p class="project-gallery__domain truncate px-4 py-2 text-sm sm:px-5">{domain}</p>}
+		{images.map(({ image, title, fullSize }, index) => (
+			<figure id={`project-image-${index + 1}`} data-project-image={index} hidden={index !== initialView}>
+				<div class="project-gallery__image overflow-hidden bg-deep" {...(index === 0 ? edit?.featured_image : undefined)}>
+					<Image {image} {sizes} priority={index === initialView} />
+				</div>
+				<figcaption class="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 text-sm sm:px-5">
+					<span class="min-w-0">{title}</span>
+					{fullSize && <a class="arrow-link shrink-0" href={fullSize} target="_blank" rel="noopener">Full size <span class="sr-only">in a new tab</span><SiteIcon name="external" size={15} /></a>}
+				</figcaption>
+			</figure>
+		))}
+		{images.length > 1 && (
+			<div class="border-t border-hairline px-4 py-3 sm:px-5" {...edit?.gallery}>
+				<div class="flex items-center justify-between gap-2 pb-2 text-sm text-secondary">
+					<p>Project gallery</p>
+					<p data-project-position role="status">{initialView + 1} of {images.length}</p>
+				</div>
+				<ul class="project-gallery__thumbs flex list-none gap-2 overflow-x-auto" aria-label="Choose a project image">
+					{images.map(({ image, title }, index) => {
+						const params = new URLSearchParams(Astro.url.search);
+						if (index === 0) params.delete("image");
+						else params.set("image", String(index + 1));
+						const href = params.size ? `?${params}` : Astro.url.pathname;
+						return (
+							<li class="shrink-0">
+								<a class="project-gallery__thumb block rounded-md border border-hairline-strong bg-wash" {href} data-project-thumb={index} aria-current={index === initialView ? "true" : undefined} aria-controls={`project-image-${index + 1}`} aria-label={`View ${title}`}>
+									<Image {image} alt="" sizes="92px" />
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</div>
+		)}
+	</section>
+)}
+
+<script>
+	for (const gallery of document.querySelectorAll<HTMLElement>("[data-project-gallery]")) {
+		const pictures = [...gallery.querySelectorAll<HTMLElement>("[data-project-image]")];
+		const thumbnails = [...gallery.querySelectorAll<HTMLAnchorElement>("[data-project-thumb]")];
+		const position = gallery.querySelector<HTMLElement>("[data-project-position]");
+		if (pictures.length < 2 || !position) continue;
+		const select = (index: number) => {
+			pictures.forEach((picture, position) => { picture.hidden = index !== position; });
+			thumbnails.forEach((thumbnail, position) => {
+				if (index === position) thumbnail.setAttribute("aria-current", "true");
+				else thumbnail.removeAttribute("aria-current");
+			});
+			position.textContent = `${index + 1} of ${pictures.length}`;
+		};
+		thumbnails.forEach((thumbnail, index) => {
+			thumbnail.addEventListener("click", (event) => {
+				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+				event.preventDefault();
+				select(index);
+			});
+			thumbnail.addEventListener("keydown", (event) => {
+				const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+				if (!step) return;
+				event.preventDefault();
+				const next = (index + step + thumbnails.length) % thumbnails.length;
+				thumbnails[next].focus();
+				select(next);
+			});
+		});
+	}
+</script>
+
+<style>
+	.project-gallery__domain { background: var(--color-fill); color: var(--color-text-secondary); font-family: var(--font-label); }
+	.project-gallery figure[hidden] { display: none; }
+	.project-gallery__image { aspect-ratio: 1.75; padding: clamp(.55rem, 1.6vw, 1.25rem); }
+	.project-gallery__image :global(picture), .project-gallery__image :global(img) { width: 100%; height: 100%; }
+	.project-gallery__image :global(img) { object-fit: contain; object-position: center; }
+	.project-gallery__thumbs { padding: .25rem; margin-inline: -.25rem; }
+	.project-gallery__thumb { width: clamp(4.25rem, 7vw, 6rem); aspect-ratio: 1.5; padding: .15rem; overflow: hidden; }
+	.project-gallery__thumb[aria-current] { outline: 2px solid var(--color-brand); outline-offset: 1px; border-color: var(--color-brand); }
+	.project-gallery__thumb:is(:hover, :focus-visible) { border-color: var(--color-brand); }
+	.project-gallery__thumb :global(picture), .project-gallery__thumb :global(img) { width: 100%; height: 100%; }
+	.project-gallery__thumb :global(img) { object-fit: contain; }
+</style>

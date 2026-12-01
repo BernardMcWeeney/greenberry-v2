@@ -6,6 +6,10 @@
 	"compatibility_flags": ["nodejs_compat"],
 	"workers_dev": true,
 	"preview_urls": false,
+	"routes": [
+		{ "pattern": "greenberry.ie", "custom_domain": true, "zone_name": "greenberry.ie" },
+		{ "pattern": "www.greenberry.ie", "custom_domain": true, "zone_name": "greenberry.ie" },
+	],
 	"observability": {
 		"enabled": true,
 	},

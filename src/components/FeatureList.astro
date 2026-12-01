@@ -1,0 +1,21 @@
+---
+import type { Feature } from "../utils/offerings";
+import SectionHeading from "./SectionHeading.astro";
+import SiteIcon from "./SiteIcon.astro";
+
+interface Props { title: string; items: readonly Feature[]; id?: string; intro?: string }
+const { title, items, intro, id = "features-heading" } = Astro.props;
+---
+
+<section class="frame mt-section" aria-labelledby={id}>
+	<SectionHeading {id} {title} {intro} />
+	<ul class="mt-6 grid list-none gap-4 md:grid-cols-3 md:gap-6">
+		{items.map(({ title: itemTitle, text }) => (
+			<li class="border-t border-hairline-strong pt-4 sm:pt-5">
+				<div class="mb-4 grid size-10 place-items-center rounded-full bg-accent text-deep"><SiteIcon name="check" size={17} /></div>
+				<h3 class="text-xl leading-tight sm:text-2xl">{itemTitle}</h3>
+				<p class="mt-2 max-w-[42ch] text-secondary">{text}</p>
+			</li>
+		))}
+	</ul>
+</section>

@@ -8,10 +8,11 @@
 	},
 	"settings": {
 		"title": "Greenberry",
-		"tagline": "Web design, development and ongoing website care for Irish businesses and communities.",
+		"tagline": "Websites, taken care of.",
 		"timezone": "Europe/Dublin",
 		"seo": {
-			"titleSeparator": "|"
+			"titleSeparator": "|",
+			"robotsTxt": "User-agent: *\nDisallow: /_emdash/\nAllow: /_emdash/api/media/file/\nDisallow: /api/enquiry\n"
 		},
 		"social": {
 			"facebook": "greenberryie",
@@ -20,728 +21,16 @@
 			"linkedin": "https://www.linkedin.com/company/greenberryie"
 		}
 	},
-	"blockTypes": [
-		{
-			"slug": "portfolio_statement",
-			"label": "Statement",
-			"description": "A large statement with an optional small label beside it. As the first block, it is the page heading. Line breaks are kept.",
-			"icon": "quotes",
-			"category": "Portfolio",
-			"currentVersion": 1,
-			"versions": [
-				{
-					"version": 1,
-					"fields": [
-						{
-							"slug": "text",
-							"label": "Statement",
-							"type": "text",
-							"required": true,
-							"validation": {
-								"maxLength": 160
-							}
-						},
-						{
-							"slug": "label",
-							"label": "Small label",
-							"type": "string",
-							"validation": {
-								"maxLength": 40
-							}
-						}
-					]
-				}
-			]
-		},
-		{
-			"slug": "portfolio_selected_work",
-			"label": "Selected work",
-			"description": "Projects with Feature on home page switched on, newest first and up to 12, or the six newest when none are.",
-			"icon": "grid-four",
-			"category": "Portfolio",
-			"currentVersion": 1,
-			"versions": [
-				{
-					"version": 1,
-					"fields": [
-						{
-							"slug": "heading",
-							"label": "Heading",
-							"type": "string",
-							"required": true,
-							"defaultValue": "Selected work",
-							"validation": {
-								"maxLength": 40
-							}
-						}
-					]
-				}
-			]
-		},
-		{
-			"slug": "portfolio_clients",
-			"label": "Clients",
-			"description": "A line of client names",
-			"icon": "handshake",
-			"category": "Portfolio",
-			"currentVersion": 1,
-			"versions": [
-				{
-					"version": 1,
-					"fields": [
-						{
-							"slug": "heading",
-							"label": "Heading",
-							"type": "string",
-							"required": true,
-							"defaultValue": "Clients",
-							"validation": {
-								"maxLength": 40
-							}
-						},
-						{
-							"slug": "clients",
-							"label": "Clients",
-							"type": "repeater",
-							"required": true,
-							"validation": {
-								"minItems": 1,
-								"maxItems": 40,
-								"subFields": [
-									{
-										"slug": "name",
-										"label": "Name",
-										"type": "string",
-										"required": true
-									}
-								]
-							}
-						}
-					]
-				}
-			]
-		},
-		{
-			"slug": "portfolio_contact",
-			"label": "Contact details",
-			"description": "A heading, an introduction, a large email link and studio details, followed by the social profiles from Settings. As the first block, it is the page heading.",
-			"icon": "envelope-simple",
-			"category": "Portfolio",
-			"currentVersion": 1,
-			"versions": [
-				{
-					"version": 1,
-					"fields": [
-						{
-							"slug": "heading",
-							"label": "Heading",
-							"type": "string",
-							"required": true,
-							"defaultValue": "Get in touch",
-							"validation": {
-								"maxLength": 80
-							}
-						},
-						{
-							"slug": "label",
-							"label": "Small label",
-							"type": "string",
-							"validation": {
-								"maxLength": 40
-							}
-						},
-						{
-							"slug": "intro",
-							"label": "Introduction",
-							"type": "text",
-							"validation": {
-								"maxLength": 400
-							}
-						},
-						{
-							"slug": "email",
-							"label": "Email address",
-							"type": "string",
-							"required": true,
-							"validation": {
-								"maxLength": 254,
-								"pattern": "^[^\\s@:/]+@[^\\s@:/]+\\.[^\\s@:/]+$"
-							}
-						},
-						{
-							"slug": "email_label",
-							"label": "Label above the email in the details",
-							"type": "string",
-							"defaultValue": "Email",
-							"validation": {
-								"maxLength": 40
-							}
-						},
-						{
-							"slug": "details",
-							"label": "Studio details",
-							"type": "repeater",
-							"validation": {
-								"maxItems": 6,
-								"subFields": [
-									{
-										"slug": "label",
-										"label": "Label",
-										"type": "string",
-										"required": true
-									},
-									{
-										"slug": "text",
-										"label": "Text",
-										"type": "string",
-										"required": true
-									},
-									{
-										"slug": "note",
-										"label": "Note (smaller, below the text)",
-										"type": "string"
-									}
-								]
-							}
-						},
-						{
-							"slug": "show_enquiry",
-							"label": "Show the website enquiry form",
-							"type": "boolean"
-						},
-						{
-							"slug": "form_heading",
-							"label": "Enquiry form heading",
-							"type": "string",
-							"validation": {
-								"maxLength": 75
-							}
-						},
-						{
-							"slug": "form_intro",
-							"label": "Enquiry form introduction",
-							"type": "text",
-							"validation": {
-								"maxLength": 200
-							}
-						},
-						{
-							"slug": "phone",
-							"label": "Direct phone number",
-							"type": "string",
-							"validation": {
-								"maxLength": 40
-							}
-						}
-					]
-				}
-			]
-		},
-		{
-			"slug": "agency_hero",
-			"label": "Agency hero",
-			"icon": "image",
-			"category": "Greenberry",
-			"currentVersion": 1,
-			"versions": [
-				{
-					"version": 1,
-					"fields": [
-						{
-							"slug": "label",
-							"label": "Eyebrow",
-							"type": "string",
-							"validation": {
-								"maxLength": 75
-							}
-						},
-						{
-							"slug": "heading",
-							"label": "Heading",
-							"type": "string",
-							"required": true,
-							"validation": {
-								"maxLength": 85
-							}
-						},
-						{
-							"slug": "accent",
-							"label": "Green heading line",
-							"type": "string",
-							"validation": {
-								"maxLength": 60
-							}
-						},
-						{
-							"slug": "intro",
-							"label": "Introduction",
-							"type": "text",
-							"required": true,
-							"validation": {
-								"maxLength": 300
-							}
-						},
-						{
-							"slug": "primary_label",
-							"label": "Primary link label",
-							"type": "string",
-							"validation": {
-								"maxLength": 40
-							}
-						},
-						{
-							"slug": "primary_url",
-							"label": "Primary link path",
-							"type": "string",
-							"validation": {
-								"maxLength": 150
-							}
-						},
-						{
-							"slug": "secondary_label",
-							"label": "Secondary link label",
-							"type": "string",
-							"validation": {
-								"maxLength": 40
-							}
-						},
-						{
-							"slug": "secondary_url",
-							"label": "Secondary link path",
-							"type": "string",
-							"validation": {
-								"maxLength": 150
-							}
-						},
-						{
-							"slug": "artwork",
-							"label": "Hero image",
-							"type": "image"
-						},
-						{
-							"slug": "audience",
-							"label": "Who it’s for",
-							"type": "string",
-							"validation": {
-								"maxLength": 140
-							}
-						},
-						{
-							"slug": "trust_label",
-							"label": "Testimonials link label",
-							"type": "string",
-							"validation": {
-								"maxLength": 55
-							}
-						},
-						{
-							"slug": "trust_url",
-							"label": "Testimonials link path",
-							"type": "string",
-							"validation": {
-								"maxLength": 150
-							}
-						},
-						{
-							"slug": "showcase_title",
-							"label": "Image signature title",
-							"type": "string",
-							"validation": {
-								"maxLength": 45
-							}
-						},
-						{
-							"slug": "showcase_tagline",
-							"label": "Image signature tagline",
-							"type": "string",
-							"validation": {
-								"maxLength": 70
-							}
-						},
-						{
-							"slug": "caption",
-							"label": "Image caption",
-							"type": "string",
-							"validation": {
-								"maxLength": 80
-							}
-						},
-						{
-							"slug": "case_study_url",
-							"label": "Case study link path",
-							"type": "string",
-							"validation": {
-								"maxLength": 150
-							}
-						},
-						{
-							"slug": "mobile_artwork",
-							"label": "Mobile project screenshot",
-							"type": "image"
-						}
-					]
-				}
-			]
-		},
-		{
-			"slug": "agency_services",
-			"label": "Services directory",
-			"icon": "list",
-			"category": "Greenberry",
-			"currentVersion": 1,
-			"versions": [
-				{
-					"version": 1,
-					"fields": [
-						{
-							"slug": "label",
-							"label": "Eyebrow",
-							"type": "string",
-							"validation": {
-								"maxLength": 50
-							}
-						},
-						{
-							"slug": "heading",
-							"label": "Heading",
-							"type": "string",
-							"required": true,
-							"validation": {
-								"maxLength": 85
-							}
-						},
-						{
-							"slug": "intro",
-							"label": "Introduction",
-							"type": "text",
-							"validation": {
-								"maxLength": 240
-							}
-						},
-						{
-							"slug": "items",
-							"label": "Services",
-							"type": "repeater",
-							"required": true,
-							"validation": {
-								"minItems": 1,
-								"maxItems": 12,
-								"subFields": [
-									{
-										"slug": "title",
-										"label": "Title",
-										"type": "string",
-										"required": true,
-										"validation": {
-											"maxLength": 75
-										}
-									},
-									{
-										"slug": "description",
-										"label": "Description",
-										"type": "text",
-										"required": true,
-										"validation": {
-											"maxLength": 180
-										}
-									},
-									{
-										"slug": "url",
-										"label": "Link path",
-										"type": "string",
-										"validation": {
-											"maxLength": 150
-										}
-									},
-									{
-										"slug": "image",
-										"label": "Plan image",
-										"type": "image"
-									},
-									{
-										"slug": "image_caption",
-										"label": "Image caption",
-										"type": "string",
-										"validation": {
-											"maxLength": 75
-										}
-									},
-									{
-										"slug": "monthly",
-										"label": "Monthly price",
-										"type": "string",
-										"validation": {
-											"maxLength": 65
-										}
-									},
-									{
-										"slug": "setup",
-										"label": "One-time design and setup fee",
-										"type": "string",
-										"validation": {
-											"maxLength": 65
-										}
-									},
-									{
-										"slug": "price_label",
-										"label": "Monthly price label",
-										"type": "string",
-										"validation": {
-											"maxLength": 50
-										}
-									},
-									{
-										"slug": "features",
-										"label": "What’s included (one per line)",
-										"type": "text",
-										"validation": {
-											"maxLength": 280
-										}
-									}
-								]
-							}
-						},
-						{
-							"slug": "link_label",
-							"label": "Additional link label",
-							"type": "string",
-							"validation": {
-								"maxLength": 40
-							}
-						},
-						{
-							"slug": "link_url",
-							"label": "Additional link path",
-							"type": "string",
-							"validation": {
-								"maxLength": 150
-							}
-						}
-					]
-				}
-			]
-		},
-		{
-			"slug": "agency_testimonials",
-			"label": "Client testimonials",
-			"description": "Client quotes with portraits, links to relevant work and an optional link to public reviews.",
-			"icon": "quotes",
-			"category": "Greenberry",
-			"currentVersion": 1,
-			"versions": [
-				{
-					"version": 1,
-					"fields": [
-						{
-							"slug": "label",
-							"label": "Eyebrow",
-							"type": "string",
-							"validation": {
-								"maxLength": 50
-							}
-						},
-						{
-							"slug": "heading",
-							"label": "Heading",
-							"type": "string",
-							"required": true,
-							"validation": {
-								"maxLength": 85
-							}
-						},
-						{
-							"slug": "reviews_label",
-							"label": "Public reviews link label",
-							"type": "string",
-							"validation": {
-								"maxLength": 50
-							}
-						},
-						{
-							"slug": "reviews_url",
-							"label": "Public reviews URL",
-							"type": "string",
-							"validation": {
-								"maxLength": 240
-							}
-						},
-						{
-							"slug": "items",
-							"label": "Testimonials",
-							"type": "repeater",
-							"required": true,
-							"validation": {
-								"minItems": 1,
-								"maxItems": 12,
-								"subFields": [
-									{
-										"slug": "quote",
-										"label": "Quote",
-										"type": "text",
-										"required": true,
-										"validation": {
-											"maxLength": 1600
-										}
-									},
-									{
-										"slug": "excerpt",
-										"label": "Quote excerpt",
-										"type": "text",
-										"validation": {
-											"maxLength": 330
-										}
-									},
-									{
-										"slug": "name",
-										"label": "Client’s name",
-										"type": "string",
-										"required": true,
-										"validation": {
-											"maxLength": 85
-										}
-									},
-									{
-										"slug": "role",
-										"label": "Client’s role",
-										"type": "string",
-										"validation": {
-											"maxLength": 85
-										}
-									},
-									{
-										"slug": "organisation",
-										"label": "Organisation",
-										"type": "string",
-										"validation": {
-											"maxLength": 100
-										}
-									},
-									{
-										"slug": "portrait",
-										"label": "Client’s portrait",
-										"type": "image"
-									},
-									{
-										"slug": "project_url",
-										"label": "Project link path",
-										"type": "string",
-										"validation": {
-											"maxLength": 150
-										}
-									},
-									{
-										"slug": "website",
-										"label": "Client website",
-										"type": "string",
-										"validation": {
-											"maxLength": 240
-										}
-									}
-								]
-							}
-						}
-					]
-				}
-			]
-		},
-		{
-			"slug": "agency_process",
-			"label": "How it works",
-			"icon": "list",
-			"category": "Greenberry",
-			"currentVersion": 1,
-			"versions": [
-				{
-					"version": 1,
-					"fields": [
-						{
-							"slug": "label",
-							"label": "Eyebrow",
-							"type": "string",
-							"validation": {
-								"maxLength": 55
-							}
-						},
-						{
-							"slug": "heading",
-							"label": "Heading",
-							"type": "string",
-							"required": true,
-							"validation": {
-								"maxLength": 85
-							}
-						},
-						{
-							"slug": "intro",
-							"label": "Introduction",
-							"type": "text",
-							"validation": {
-								"maxLength": 240
-							}
-						},
-						{
-							"slug": "link_label",
-							"label": "Link label",
-							"type": "string",
-							"validation": {
-								"maxLength": 45
-							}
-						},
-						{
-							"slug": "link_url",
-							"label": "Link path",
-							"type": "string",
-							"validation": {
-								"maxLength": 150
-							}
-						},
-						{
-							"slug": "steps",
-							"label": "Steps",
-							"type": "repeater",
-							"required": true,
-							"validation": {
-								"minItems": 1,
-								"maxItems": 6,
-								"subFields": [
-									{
-										"slug": "title",
-										"label": "Title",
-										"type": "string",
-										"required": true,
-										"validation": {
-											"maxLength": 80
-										}
-									},
-									{
-										"slug": "description",
-										"label": "Description",
-										"type": "text",
-										"required": true,
-										"validation": {
-											"maxLength": 240
-										}
-									}
-								]
-							}
-						}
-					]
-				}
-			]
-		}
-	],
 	"collections": [
 		{
 			"slug": "projects",
 			"label": "Projects",
 			"labelSingular": "Project",
-			"description": "Case studies, listed at /work. Switch on Feature on home page to show a project in Selected work.",
+			"description": "Case studies at /portfolio. Add extra images to Body, and use Feature on home page to select work for the homepage.",
 			"icon": "briefcase",
 			"sortOrder": 1,
 			"admin": {
 				"listColumns": [
-					"client",
-					"year",
 					"featured"
 				]
 			},
@@ -777,18 +66,6 @@
 					}
 				},
 				{
-					"slug": "client",
-					"label": "Client",
-					"type": "string",
-					"searchable": true
-				},
-				{
-					"slug": "year",
-					"label": "Year",
-					"type": "string",
-					"translatable": false
-				},
-				{
 					"slug": "url",
 					"label": "Website",
 					"type": "url",
@@ -805,30 +82,9 @@
 				},
 				{
 					"slug": "content",
-					"label": "Content",
+					"label": "Body",
 					"type": "portableText",
 					"searchable": true
-				},
-				{
-					"slug": "gallery",
-					"label": "Gallery",
-					"type": "repeater",
-					"validation": {
-						"maxItems": 24,
-						"subFields": [
-							{
-								"slug": "image",
-								"label": "Image",
-								"type": "image",
-								"required": true
-							},
-							{
-								"slug": "caption",
-								"label": "Caption",
-								"type": "string"
-							}
-						]
-					}
 				}
 			]
 		},
@@ -836,7 +92,7 @@
 			"slug": "pages",
 			"label": "Pages",
 			"labelSingular": "Page",
-			"description": "About, Contact, the home page (slug home, shown at /) and any other page, each at /{slug}.",
+			"description": "Edit page titles, short introductions and body content.",
 			"sortOrder": 2,
 			"supports": [
 				"drafts",
@@ -856,7 +112,7 @@
 				},
 				{
 					"slug": "description",
-					"label": "Page introduction",
+					"label": "Introduction",
 					"type": "text",
 					"validation": {
 						"maxLength": 300
@@ -864,27 +120,9 @@
 				},
 				{
 					"slug": "content",
-					"label": "Content",
+					"label": "Body",
 					"type": "portableText",
 					"searchable": true
-				},
-				{
-					"slug": "layout",
-					"label": "Layout",
-					"type": "blocks",
-					"validation": {
-						"allowedTypes": [
-							"portfolio_statement",
-							"portfolio_selected_work",
-							"portfolio_clients",
-							"portfolio_contact",
-							"agency_hero",
-							"agency_services",
-							"agency_testimonials",
-							"agency_process"
-						],
-						"maxItems": 20
-					}
 				}
 			]
 		},
@@ -892,8 +130,8 @@
 			"slug": "suites",
 			"label": "Website Suites",
 			"labelSingular": "Website Suite",
-			"description": "About, Contact, the home page (slug home, shown at /) and any other page, each at /{slug}.",
-			"sortOrder": 2,
+			"description": "Sector-specific website pages at /suites/{slug}.",
+			"sortOrder": 3,
 			"supports": [
 				"drafts",
 				"revisions",
@@ -912,7 +150,7 @@
 				},
 				{
 					"slug": "description",
-					"label": "Page introduction",
+					"label": "Introduction",
 					"type": "text",
 					"validation": {
 						"maxLength": 300
@@ -920,9 +158,162 @@
 				},
 				{
 					"slug": "content",
-					"label": "Content",
+					"label": "Body",
 					"type": "portableText",
 					"searchable": true
+				}
+			]
+		},
+		{
+			"slug": "services",
+			"label": "Services",
+			"labelSingular": "Service",
+			"icon": "wrench",
+			"sortOrder": 4,
+			"description": "Publish an entry to add a service page and menu link. The featured image appears on the page and in service cards. Add extra images in Body.",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
+			"urlPattern": "/services/{slug}",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Service name",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "heading",
+					"label": "Page heading",
+					"type": "string"
+				},
+				{
+					"slug": "description",
+					"label": "Introduction",
+					"type": "text",
+					"searchable": true,
+					"validation": {
+						"maxLength": 300
+					}
+				},
+				{
+					"slug": "featured_image",
+					"label": "Featured image",
+					"type": "image"
+				},
+				{
+					"slug": "features",
+					"label": "Features",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "title",
+								"label": "Heading",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "text",
+								"label": "Description",
+								"type": "text",
+								"required": true
+							}
+						]
+					}
+				},
+				{
+					"slug": "questions",
+					"label": "FAQs",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "question",
+								"label": "Question",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "answer",
+								"label": "Answer",
+								"type": "text",
+								"required": true
+							}
+						]
+					}
+				},
+				{
+					"slug": "content",
+					"label": "Body",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "related_project",
+					"label": "Related project",
+					"type": "reference",
+					"validation": {
+						"targetCollection": "projects"
+					}
+				}
+			]
+		},
+		{
+			"slug": "testimonials",
+			"label": "Testimonials",
+			"labelSingular": "Testimonial",
+			"description": "Client quotes for the homepage slider.",
+			"sortOrder": 5,
+			"icon": "message-circle",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Project title",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "client_name",
+					"label": "Client name",
+					"type": "string"
+				},
+				{
+					"slug": "organisation",
+					"label": "Organisation",
+					"type": "string"
+				},
+				{
+					"slug": "quote",
+					"label": "Quote",
+					"type": "text",
+					"required": true,
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "client_logo",
+					"label": "Client logo",
+					"type": "image"
+				},
+				{
+					"slug": "project_slug",
+					"label": "Case study slug",
+					"type": "string",
+					"validation": {
+						"maxLength": 160,
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+					}
 				}
 			]
 		}
@@ -960,54 +351,30 @@
 				{
 					"slug": "parish",
 					"label": "Parish"
+				},
+				{
+					"slug": "enterprise",
+					"label": "Enterprise"
+				},
+				{
+					"slug": "heritage",
+					"label": "Heritage"
+				},
+				{
+					"slug": "music",
+					"label": "Music"
 				}
 			]
 		}
 	],
 	"menus": [
 		{
-			"name": "primary",
-			"label": "Primary navigation",
-			"items": [
-				{
-					"type": "custom",
-					"label": "Plans",
-					"url": "/plans"
-				},
-				{
-					"type": "custom",
-					"label": "Our work",
-					"url": "/portfolio"
-				},
-				{
-					"type": "custom",
-					"label": "Reviews",
-					"url": "/#testimonials"
-				},
-				{
-					"type": "custom",
-					"label": "Care",
-					"url": "/care"
-				},
-				{
-					"type": "custom",
-					"label": "About",
-					"url": "/about"
-				},
-				{
-					"type": "custom",
-					"label": "Get a quote",
-					"url": "/contact"
-				}
-			]
-		},
-		{
 			"name": "footer",
 			"label": "Let’s talk about your website.",
 			"items": [
 				{
 					"type": "custom",
-					"label": "Get a website quote",
+					"label": "Start Now",
 					"url": "/contact"
 				}
 			]
@@ -1031,332 +398,8 @@
 				"slug": "home",
 				"status": "published",
 				"data": {
-					"title": "Fully Managed Websites and Web Design in Ireland",
-					"description": "Get a website designed, built and managed by Greenberry in Meath. Compare website plans for Irish businesses, clubs, schools, parishes and community groups.",
-					"layout": [
-						{
-							"_type": "agency_hero",
-							"_version": 1,
-							"_key": "hero",
-							"label": "Fully managed websites in Ireland",
-							"heading": "Your website.",
-							"accent": "Handled.",
-							"intro": "Greenberry designs and builds your site, then takes care of hosting, security, SEO and ongoing updates. One setup fee and a monthly plan.",
-							"primary_label": "Get a website quote",
-							"primary_url": "/contact#enquiry",
-							"secondary_label": "See website plans",
-							"secondary_url": "#services",
-							"audience": "For businesses, clubs, community groups, churches and schools.",
-							"artwork": {
-								"id": "cudden-preconstruction-desktop",
-								"src": "/images/work/cudden-preconstruction-desktop.webp",
-								"provider": "external",
-								"alt": "Desktop website Greenberry built for Cudden Pre-Construction in County Meath",
-								"width": 1440,
-								"height": 900
-							},
-							"trust_label": "Read all 9 client testimonials",
-							"trust_url": "#testimonials",
-							"showcase_title": "Cudden Pre-Construction",
-							"showcase_tagline": "Website design and enquiries for a Meath consultancy",
-							"case_study_url": "/portfolio/cudden-preconstruction",
-							"mobile_artwork": {
-								"id": "cudden-preconstruction-mobile",
-								"src": "/images/work/cudden-preconstruction-mobile.webp",
-								"provider": "external",
-								"alt": "The Cudden Pre-Construction website on a phone",
-								"width": 390,
-								"height": 654
-							}
-						},
-						{
-							"_type": "portfolio_clients",
-							"_version": 1,
-							"_key": "clients",
-							"heading": "Trusted by",
-							"clients": [
-								{
-									"name": "Cudden Pre-Construction"
-								},
-								{
-									"name": "Bellewstown Golf Club"
-								},
-								{
-									"name": "Duleek Community Facility"
-								},
-								{
-									"name": "Mount Hanover National School"
-								}
-							]
-						},
-						{
-							"_type": "agency_services",
-							"_version": 1,
-							"_key": "services",
-							"heading": "Choose a plan for your organisation",
-							"intro": "Start with a one-time design and build. We look after hosting, security, backups and support on your monthly plan.",
-							"items": [
-								{
-									"title": "Business websites",
-									"description": "Turn visits into enquiries with clear service pages and a simple way to get in touch.",
-									"url": "/suites/business-websites",
-									"image": {
-										"id": "cudden-preconstruction-1",
-										"src": "/images/work/cudden-preconstruction-1.webp",
-										"provider": "external",
-										"alt": "The Cudden Pre-Construction website designed by Greenberry",
-										"width": 1320,
-										"height": 665
-									},
-									"image_caption": "Cudden Pre-Construction",
-									"monthly": "€79 / month",
-									"setup": "From €2,000 for design and setup",
-									"price_label": "Monthly care from",
-									"features": "Service and enquiry pages\nMobile-friendly design\nOn-page SEO foundations"
-								},
-								{
-									"title": "Clubs & community",
-									"description": "Give members, volunteers and supporters one place to find what’s happening.",
-									"url": "/suites/club-websites",
-									"image": {
-										"id": "vancouver-lecheile-1",
-										"src": "/images/work/vancouver-lecheile-1.webp",
-										"provider": "external",
-										"alt": "The Vancouver Le Chéile GAA website showing club members on the pitch",
-										"width": 1320,
-										"height": 664
-									},
-									"image_caption": "Vancouver Le Chéile GAA",
-									"monthly": "€30 / month",
-									"setup": "From €1,200 for club design and setup",
-									"price_label": "Club care plans from",
-									"features": "Fixtures, results and club news\nMembership and registration information\nSponsor and community pages"
-								},
-								{
-									"title": "Parishes & churches",
-									"description": "Put useful information in reach of parishioners and keep announcements easy to update.",
-									"url": "/suites/parish-websites",
-									"image": {
-										"id": "duleek-bellewstown-parish-1",
-										"src": "/images/work/duleek-bellewstown-parish-1.webp",
-										"provider": "external",
-										"alt": "The Duleek and Bellewstown Parish website showing St Cianán’s Church",
-										"width": 1320,
-										"height": 649
-									},
-									"image_caption": "Duleek & Bellewstown Parish",
-									"monthly": "€30 / month",
-									"setup": "From €1,500 for design and setup",
-									"price_label": "Monthly care from",
-									"features": "Mass and service times\nNewsletters and notices\nDonation and livestream links"
-								},
-								{
-									"title": "School websites",
-									"description": "Help families find key dates, school policies and the information they need to enrol.",
-									"url": "/suites/school-websites",
-									"image": {
-										"id": "mount-hanover-ns-1",
-										"src": "/images/work/mount-hanover-ns-1.webp",
-										"provider": "external",
-										"alt": "The Mount Hanover National School website showing the school building",
-										"width": 1320,
-										"height": 666
-									},
-									"image_caption": "Mount Hanover National School",
-									"monthly": "€30 / month",
-									"setup": "From €1,000 for design and setup",
-									"price_label": "Monthly care from",
-									"features": "Enrolment and school policies\nNews and calendar\nEasy access for parents"
-								}
-							],
-							"link_label": "Compare Launch, Grow and Pro pricing",
-							"link_url": "/plans",
-							"label": "Website design + ongoing care"
-						},
-						{
-							"_type": "portfolio_selected_work",
-							"_version": 1,
-							"_key": "selected-work",
-							"heading": "Websites we’ve built"
-						},
-						{
-							"_type": "agency_testimonials",
-							"_version": 1,
-							"_key": "testimonials",
-							"heading": "What our clients say",
-							"reviews_label": "Read Google reviews",
-							"reviews_url": "https://www.google.com/maps?cid=11347468863276206219",
-							"items": [
-								{
-									"quote": "I asked Bernard to design a website for my new business in 2021. From the outset Bernard was very helpful and professional. I asked for a number of changes, none of which were a problem for him and were changed very quickly. The look and feel of the website has been complimented by a number of my clients and I was more than happy to pass on Bernard's contact details to them. Bernard has always been available when I have approached him for assistance and ongoing support. Oliver Cudden",
-									"excerpt": "The look and feel of the website has been complimented by a number of my clients and I was more than happy to pass on Bernard's contact details to them.",
-									"name": "Oliver Cudden",
-									"role": "Founder",
-									"organisation": "Cudden Pre-Construction",
-									"portrait": {
-										"id": "olivercudden",
-										"src": "/images/clients/olivercudden.webp",
-										"provider": "external",
-										"alt": "Oliver Cudden",
-										"width": 160,
-										"height": 160
-									},
-									"project_url": "/portfolio/cudden-preconstruction"
-								},
-								{
-									"quote": "Working with Bernard from Greenberry was a fantastic experience. He built a fast, user-friendly, and fully customized website for ISSC Vancouver GAA, providing excellent support throughout. His attention to detail and expertise made the process seamless, and club members have been thrilled with the result. We highly recommend Greenberry for top-quality web development!",
-									"excerpt": "He built a fast, user-friendly, and fully customized website for ISSC Vancouver GAA, providing excellent support throughout.",
-									"name": "ISSC Vancouver GAA",
-									"role": "Public Relation Officer",
-									"organisation": "ISSC Vancouver GAA",
-									"portrait": {
-										"id": "isscvancouvergaa",
-										"src": "/images/clients/isscvancouvergaa.webp",
-										"provider": "external",
-										"alt": "ISSC Vancouver GAA",
-										"width": 160,
-										"height": 160
-									},
-									"project_url": "/portfolio/issc-vancouver"
-								},
-								{
-									"quote": "Bernard from Greenberry has been an invaluable partner for Bellewstown Golf Club. He didn't just build us a great website—he provides ongoing support for a wide range of technical needs. Whether it's website updates, troubleshooting, or IT assistance, he's always just a phone call or email away. His expertise, reliability, and dedication have made him a pleasure to work with, and we truly appreciate his commitment to keeping everything running smoothly. We highly recommend Greenberry to anyone looking for top-notch web and tech support.",
-									"excerpt": "Whether it's website updates, troubleshooting, or IT assistance, he's always just a phone call or email away.",
-									"name": "Michael Leonard",
-									"role": "Owner",
-									"organisation": "Bellewstown Golf Club",
-									"portrait": {
-										"id": "michaelleonard",
-										"src": "/images/clients/michaelleonard.webp",
-										"provider": "external",
-										"alt": "Michael Leonard",
-										"width": 160,
-										"height": 160
-									},
-									"project_url": "/portfolio/bellewstown-golf-club"
-								},
-								{
-									"quote": "Bernard was just great he is very professional and he knew exactly what we wanted and needed. He helped us tremendously during covid-19. Bernard created a website for the parish of Duleek and Bellewstown and I still get compliments about it to this day. I have no hesitation in recommending Bernard to anyone. Thanks. Fr. John Conlon",
-									"excerpt": "Bernard created a website for the parish of Duleek and Bellewstown and I still get compliments about it to this day.",
-									"name": "Fr. John Conlon",
-									"role": "Parish Priest",
-									"organisation": "Duleek and Bellewstown Parish",
-									"portrait": {
-										"id": "johnconlon",
-										"src": "/images/clients/johnconlon.webp",
-										"provider": "external",
-										"alt": "Fr. John Conlon",
-										"width": 160,
-										"height": 160
-									},
-									"project_url": "/portfolio/duleek-bellewstown-parish"
-								},
-								{
-									"quote": "It was great to have Bernard come onboard and design our website. A very professional approach to development, design and implementation. Very strategic and engaging. I can highly recommend Bernard for any business or project. Graham Byrne | Director DBDC Partnership Facility CLG",
-									"excerpt": "A very professional approach to development, design and implementation. Very strategic and engaging.",
-									"name": "Graham Byrne",
-									"role": "Director DBDC Partnership Facility CLG",
-									"organisation": "Duleek Community Facility",
-									"portrait": {
-										"id": "grahambyrne",
-										"src": "/images/clients/grahambyrne.webp",
-										"provider": "external",
-										"alt": "Graham Byrne",
-										"width": 160,
-										"height": 160
-									},
-									"project_url": "/portfolio/duleek-community-facility"
-								},
-								{
-									"quote": "Bernard provides a professional service and has been a huge support since the installation of the parish website. Many parishioners have complimented upon the website design and how easy the website is to use. Indeed local schools and other parishes have been referred to Bernard and we would have no hesitation in recommending Bernard to anyone. The website is always available and is user friendly for uploading information. Fr. Mark English",
-									"excerpt": "Many parishioners have complimented upon the website design and how easy the website is to use.",
-									"name": "Fr. Mark English",
-									"role": "Parish Administrator",
-									"organisation": "Donore & Rossnaree Parish",
-									"portrait": {
-										"id": "frmarkenglish",
-										"src": "/images/clients/frmarkenglish.webp",
-										"provider": "external",
-										"alt": "Fr. Mark English",
-										"width": 160,
-										"height": 160
-									},
-									"website": "https://donorerossnareeparish.com"
-								},
-								{
-									"quote": "Bernard was fantastic to work with. He is highly competent, professional and knowledgeable. Our website is so professional and easy to use. It was a pleasure working with Bernard. I would highly recommend Greenberry.",
-									"excerpt": "Our website is so professional and easy to use. It was a pleasure working with Bernard.",
-									"name": "Mary-Rita Fox",
-									"role": "Founder",
-									"organisation": "Fox Dress Hire",
-									"portrait": {
-										"id": "foxdresshire",
-										"src": "/images/clients/foxdresshire.webp",
-										"provider": "external",
-										"alt": "Mary-Rita Fox",
-										"width": 160,
-										"height": 160
-									}
-								},
-								{
-									"quote": "I highly recommend Bernard (and Greenberry) for his exceptional support and excellent website design. He has provided us with an outstanding website which we love to use. Our website's speed and user-friendliness, as well as hassle-free management speak volumes about his expertise. Bernard is always available. I can confidently recommend Bernard and Greenberry for any web development project.",
-									"excerpt": "Our website's speed and user-friendliness, as well as hassle-free management speak volumes about his expertise.",
-									"name": "Office Secretary",
-									"role": "Parish Secretary",
-									"organisation": "Ballivor Kildalkey Parish",
-									"portrait": {
-										"id": "ballivorkildalkey",
-										"src": "/images/clients/ballivorkildalkey.webp",
-										"provider": "external",
-										"alt": "Office Secretary",
-										"width": 160,
-										"height": 160
-									},
-									"project_url": "/portfolio/ballivor-kildalkey-parish"
-								},
-								{
-									"quote": "Bernard was an absolute pleasure to deal with. He is very professional and listened exactly to what our needs were. Bernard designed and built a user friendly website. It is bright, colourful and well organised. It is exactly what we had hoped and asked for.\n  I like the ease of use of the website. It is easy to upload posts and edit the information.\n  I love the enrolment feature.",
-									"excerpt": "I like the ease of use of the website. It is easy to upload posts and edit the information.",
-									"name": "Lorraine O'Loughlin",
-									"role": "Principal",
-									"organisation": "Mount Hanover National School",
-									"portrait": {
-										"id": "mounthanover",
-										"src": "/images/clients/mounthanover.webp",
-										"provider": "external",
-										"alt": "Lorraine O'Loughlin",
-										"width": 160,
-										"height": 160
-									},
-									"project_url": "/portfolio/mount-hanover-ns"
-								}
-							]
-						},
-						{
-							"_type": "agency_process",
-							"_version": 1,
-							"_key": "process",
-							"label": "How it works",
-							"heading": "From first call to ongoing care",
-							"intro": "Tell us what your website needs to do. We’ll agree the build and ongoing care with you before work starts.",
-							"link_label": "Get a website quote",
-							"link_url": "/contact#enquiry",
-							"steps": [
-								{
-									"title": "Talk through what you need",
-									"description": "Tell us about your organisation, your current site and what visitors should be able to do. We’ll recommend a plan and quote for the build."
-								},
-								{
-									"title": "See your site before it goes live",
-									"description": "We design and build the pages, review them with you and make sure the site works on phones as well as desktops."
-								},
-								{
-									"title": "Launch and keep it running",
-									"description": "We handle hosting, security and backups. You can get in touch with the same team for updates and support after launch."
-								}
-							]
-						}
-					]
+					"title": "Websites, taken care of.",
+					"description": "Professional websites. Reliable hosting. Real human support. All taken care of."
 				}
 			},
 			{
@@ -1364,8 +407,8 @@
 				"slug": "portfolio",
 				"status": "published",
 				"data": {
-					"title": "Web Design Portfolio",
-					"description": "Explore Greenberry’s website design, development and migration projects for Irish businesses and community organisations."
+					"title": "Websites people use every day.",
+					"description": "See what Greenberry has built for schools, parishes, GAA clubs and businesses. Explore the work and find a project like yours."
 				}
 			},
 			{
@@ -1373,104 +416,8 @@
 				"slug": "about",
 				"status": "published",
 				"data": {
-					"title": "About Greenberry",
-					"description": "Meet Greenberry, an independent web design and development agency based in Meath and working with organisations across Ireland.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We’re an independent web agency in Meath. Since 2018, we’ve helped businesses and community organisations across Ireland get more out of their websites."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Design and development under one roof"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We work with you on what your visitors need, build a site your team can update, and put the foundations for search in place before launch."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The relationship goes beyond launch"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We handle hosting, updates, backups and support. When something needs changing, you can talk to the same team that built it."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Who we work with"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "From a parish keeping people informed to a business taking its first online booking, we build around the way each organisation really works."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "See our client projects",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/portfolio"
-								}
-							]
-						}
-					]
+					"title": "A web team that stays after launch.",
+					"description": "Greenberry builds and manages websites from Co. Meath for organisations across Ireland. You can talk to the same team about the first design, a fix or the next thing your website needs."
 				}
 			},
 			{
@@ -1478,620 +425,8 @@
 				"slug": "plans",
 				"status": "published",
 				"data": {
-					"title": "Website Plans & Pricing",
-					"description": "Pay once for design and setup. Compare Launch, Grow and Pro monthly prices for business, club, parish and school websites.",
-					"content": [
-						{
-							"_type": "table",
-							"_key": "sector-prices",
-							"rows": [
-								{
-									"_type": "tableRow",
-									"_key": "prices-0",
-									"cells": [
-										{
-											"_type": "tableCell",
-											"_key": "price-0-0",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-0-0-text",
-													"text": "Website"
-												}
-											],
-											"isHeader": true
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-0-1",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-0-1-text",
-													"text": "One-time setup"
-												}
-											],
-											"isHeader": true
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-0-2",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-0-2-text",
-													"text": "Launch / month"
-												}
-											],
-											"isHeader": true
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-0-3",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-0-3-text",
-													"text": "Grow / month"
-												}
-											],
-											"isHeader": true
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-0-4",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-0-4-text",
-													"text": "Pro / month"
-												}
-											],
-											"isHeader": true
-										}
-									]
-								},
-								{
-									"_type": "tableRow",
-									"_key": "prices-1",
-									"cells": [
-										{
-											"_type": "tableCell",
-											"_key": "price-1-0",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-1-0-text",
-													"text": "Business",
-													"marks": [
-														"price-1-0-url"
-													]
-												}
-											],
-											"markDefs": [
-												{
-													"_type": "link",
-													"_key": "price-1-0-url",
-													"href": "/suites/business-websites"
-												}
-											],
-											"isHeader": true
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-1-1",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-1-1-text",
-													"text": "€2,000"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-1-2",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-1-2-text",
-													"text": "€79"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-1-3",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-1-3-text",
-													"text": "€130"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-1-4",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-1-4-text",
-													"text": "€230"
-												}
-											],
-											"isHeader": false
-										}
-									]
-								},
-								{
-									"_type": "tableRow",
-									"_key": "prices-2",
-									"cells": [
-										{
-											"_type": "tableCell",
-											"_key": "price-2-0",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-2-0-text",
-													"text": "Club",
-													"marks": [
-														"price-2-0-url"
-													]
-												}
-											],
-											"markDefs": [
-												{
-													"_type": "link",
-													"_key": "price-2-0-url",
-													"href": "/suites/club-websites"
-												}
-											],
-											"isHeader": true
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-2-1",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-2-1-text",
-													"text": "€1,200"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-2-2",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-2-2-text",
-													"text": "€30"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-2-3",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-2-3-text",
-													"text": "€40"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-2-4",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-2-4-text",
-													"text": "€50"
-												}
-											],
-											"isHeader": false
-										}
-									]
-								},
-								{
-									"_type": "tableRow",
-									"_key": "prices-3",
-									"cells": [
-										{
-											"_type": "tableCell",
-											"_key": "price-3-0",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-3-0-text",
-													"text": "Parish",
-													"marks": [
-														"price-3-0-url"
-													]
-												}
-											],
-											"markDefs": [
-												{
-													"_type": "link",
-													"_key": "price-3-0-url",
-													"href": "/suites/parish-websites"
-												}
-											],
-											"isHeader": true
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-3-1",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-3-1-text",
-													"text": "€1,500"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-3-2",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-3-2-text",
-													"text": "€30"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-3-3",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-3-3-text",
-													"text": "€40"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-3-4",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-3-4-text",
-													"text": "€50"
-												}
-											],
-											"isHeader": false
-										}
-									]
-								},
-								{
-									"_type": "tableRow",
-									"_key": "prices-4",
-									"cells": [
-										{
-											"_type": "tableCell",
-											"_key": "price-4-0",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-4-0-text",
-													"text": "School",
-													"marks": [
-														"price-4-0-url"
-													]
-												}
-											],
-											"markDefs": [
-												{
-													"_type": "link",
-													"_key": "price-4-0-url",
-													"href": "/suites/school-websites"
-												}
-											],
-											"isHeader": true
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-4-1",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-4-1-text",
-													"text": "€1,000"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-4-2",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-4-2-text",
-													"text": "€30"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-4-3",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-4-3-text",
-													"text": "€40"
-												}
-											],
-											"isHeader": false
-										},
-										{
-											"_type": "tableCell",
-											"_key": "price-4-4",
-											"content": [
-												{
-													"_type": "span",
-													"_key": "price-4-4-text",
-													"text": "€50"
-												}
-											],
-											"isHeader": false
-										}
-									]
-								}
-							],
-							"hasHeaderRow": true
-						},
-						{
-							"_type": "block",
-							"_key": "plans-include",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"_key": "plans-include-text",
-									"text": "What each monthly plan includes"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "launch",
-							"style": "h3",
-							"children": [
-								{
-									"_type": "span",
-									"_key": "launch-text",
-									"text": "Launch"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "launch-details",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"_key": "launch-details-text",
-									"text": "Managed hosting, daily backups, security checks, basic on-page SEO and core CMS maintenance."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "grow",
-							"style": "h3",
-							"children": [
-								{
-									"_type": "span",
-									"_key": "grow-text",
-									"text": "Grow"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "grow-details",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"_key": "grow-details-text",
-									"text": "Everything in Launch, plus monthly maintenance and health checks, image optimisation and speed reporting."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "pro",
-							"style": "h3",
-							"children": [
-								{
-									"_type": "span",
-									"_key": "pro-text",
-									"text": "Pro"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "pro-details",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"_key": "pro-details-text",
-									"text": "Everything in Grow, plus weekly maintenance and security checks, a staging site and priority support."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "get-quote",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"_key": "get-quote-text",
-									"text": "Get a website quote",
-									"marks": [
-										"get-quote-url"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_type": "link",
-									"_key": "get-quote-url",
-									"href": "/contact#enquiry"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "existing-site",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"_key": "existing-site-text",
-									"text": "Already have a website? Explore Website Care",
-									"marks": [
-										"existing-site-url"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_type": "link",
-									"_key": "existing-site-url",
-									"href": "/care"
-								}
-							]
-						}
-					]
-				}
-			},
-			{
-				"id": "care",
-				"slug": "care",
-				"status": "published",
-				"data": {
-					"title": "WordPress Website Care",
-					"description": "Managed WordPress care in Ireland for existing sites, including updates, security monitoring, backups and support.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Keep the website you already have. We take care of the WordPress updates, monitoring and backups so your team can focus on running it."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "What we look after"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Software updates, security checks and monitoring, daily backups and performance tuning. If something goes wrong, you have a team in Ireland to call."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Care plans"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Care Basic is €40 per month, Care Plus is €50, and Care Pro is €60. Each plan has a €199 onboarding fee for the initial audit and setup."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Getting started"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Tell us where your site is hosted and what you need help with. We’ll review the setup with you before you move across."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Ask about website care",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/contact"
-								}
-							]
-						}
-					]
+					"title": "What a Greenberry website costs.",
+					"description": "Pay once for the design and build. Choose a monthly plan for hosting, security and ongoing care."
 				}
 			},
 			{
@@ -2099,910 +434,26 @@
 				"slug": "contact",
 				"status": "published",
 				"data": {
-					"title": "Contact Greenberry",
-					"description": "Request a website quote from Greenberry. We design and manage websites for businesses, clubs, churches, schools and community groups across Ireland.",
-					"layout": [
-						{
-							"_type": "portfolio_contact",
-							"_version": 1,
-							"_key": "contact",
-							"heading": "Let’s talk about your website.",
-							"label": "Contact Greenberry",
-							"intro": "Need a new website or better care for the one you have? Tell us what you want it to do and we’ll help you find the right plan.",
-							"email": "office@greenberry.ie",
-							"email_label": "",
-							"details": [
-								{
-									"label": "Based in",
-									"text": "Meath, Ireland",
-									"note": "Working across Ireland"
-								},
-								{
-									"label": "Studio hours",
-									"text": "Monday–Friday",
-									"note": "9am–5pm Irish time"
-								}
-							],
-							"show_enquiry": true,
-							"form_heading": "Get a website quote",
-							"form_intro": "Share a few project details and we’ll get back to you by email.",
-							"phone": "+353 83 019 9860"
-						}
-					]
+					"title": "Tell us what you need from your website.",
+					"description": "Tell us a little about your organisation, what you need and when. We’ll come back with the next steps."
 				}
 			},
 			{
-				"id": "privacy",
-				"slug": "privacy",
+				"id": "suites",
+				"slug": "suites",
 				"status": "published",
 				"data": {
-					"title": "Privacy Policy",
-					"description": "Information about how we collect and use your data",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Last Updated: May 20, 2025"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Introduction"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "At Greenberry, we respect your privacy and are committed to protecting your personal data. This privacy policy will inform you about how we look after your personal data when you visit our website and tell you about your privacy rights and how the law protects you."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Information We Collect"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "When you visit our website, we may collect certain information about your device, including information about your web browser, IP address, time zone, and some of the cookies that are installed on your device."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Additionally, as you browse the site, we collect information about the individual web pages that you view, what websites or search terms referred you to our site, and information about how you interact with the site."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "How We Use Your Information"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We use the information we collect to help us screen for potential risk and fraud, and to improve and optimize our site. We also use this information to analyze how visitors use our site, to generate analytics regarding our marketing campaigns, and to measure the success of our marketing efforts."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Cookies and Tracking Technologies"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We use cookies and similar tracking technologies to track the activity on our website and hold certain information. Cookies are files with a small amount of data which may include an anonymous unique identifier. You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Your Rights"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "If you are a resident of the European Economic Area (EEA), you have certain data protection rights. Greenberry aims to take reasonable steps to allow you to correct, amend, delete, or limit the use of your Personal Information."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Your rights include:"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Right to access your personal data"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Right to rectification of inaccurate personal data"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Right to erasure of your personal data"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Right to restrict processing of your personal data"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Right to data portability"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Right to object to processing of your personal data"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Changes to This Privacy Policy"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the \"Last Updated\" date at the top of this page. You are advised to review this Privacy Policy periodically for any changes."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Contact Us"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "If you have any questions about this Privacy Policy, please contact us:"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Email: office@greenberry.ie"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Phone: +353 83 019 9860"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Address: Meath, Ireland"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						}
-					]
+					"title": "Find the right website for your organisation.",
+					"description": "Choose a managed website built around how your parish, GAA club, school or business works. See example projects, what’s included and what each suite costs."
 				}
 			},
 			{
-				"id": "terms",
-				"slug": "terms",
+				"id": "services",
+				"slug": "services",
 				"status": "published",
 				"data": {
-					"title": "Terms of Service",
-					"description": "Please read these terms carefully before using our services",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Last Updated: May 20, 2025"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Introduction"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "These Terms of Service (\"Terms\") govern your use of the website and services offered by Greenberry (\"we,\" \"us,\" or \"our\"). By accessing or using our services, you agree to be bound by these Terms. If you disagree with any part of the terms, you may not access our services."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Services Description"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Greenberry provides web design, development, and related digital services to businesses in Ireland. Our services may include but are not limited to website design, development, maintenance, hosting, SEO, and digital marketing consultancy."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Project Timeline and Delivery"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We strive to deliver all projects according to the agreed-upon timeline. However, project completion depends on timely client feedback and content provision. Significant delays in client response may result in project rescheduling or timeline adjustments."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Payment Terms"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Payment terms are as follows:"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A non-refundable deposit of 30% is required to commence work on any project"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "For projects exceeding €2,000, the remaining balance is payable in agreed-upon installments"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Final payment is due upon project completion and before the website goes live"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Monthly services are billed in advance"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "All invoices are due within 14 days of receipt"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Stripe Payment Processing"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We use Stripe to process payments securely. By making a payment, you agree to Stripe's Services Agreement available at "
-								},
-								{
-									"_type": "span",
-									"text": "https://stripe.com/ie/legal",
-									"marks": [
-										"link-0"
-									]
-								},
-								{
-									"_type": "span",
-									"text": "."
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link-0",
-									"_type": "link",
-									"href": "https://stripe.com/ie/legal"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "When processing payments through Stripe:"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Your payment information is handled securely by Stripe and not stored on our servers"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Payments may be subject to verification as per Stripe's fraud prevention measures"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Disputed charges may incur additional fees as per Stripe's policy"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Currency conversion fees may apply for non-Euro payments"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Refund Policy"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Our refund policy is as follows:"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The initial deposit is non-refundable"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Once work has begun on a project, payments made are non-refundable"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "For monthly services, cancellations received before the next billing cycle will not be charged for the upcoming month"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "No refunds will be issued for services already rendered"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Intellectual Property Rights"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Upon full payment, you are granted all rights to the final deliverables, except for:"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Third-party elements (such as stock photos, plugins, or themes) which are subject to their respective licenses"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Our portfolio rights (we reserve the right to display and link to your completed project as part of our portfolio)"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Our proprietary tools, code libraries, and processes used in creating your project"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Website Maintenance and Hosting"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "For clients with ongoing maintenance and hosting services:"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Service continuity depends on timely payment of monthly/annual fees"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We provide scheduled maintenance during normal business hours"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Emergency support may incur additional charges outside the scope of standard maintenance"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We maintain regular backups but are not liable for data loss in case of catastrophic events"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Limitation of Liability"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Greenberry shall not be liable for any indirect, incidental, special, consequential, or punitive damages resulting from your use of our services. Our total liability for all claims shall not exceed the amounts paid by you for the services in question."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Termination"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We may terminate or suspend your access to our services immediately, without prior notice or liability, for any reason, including breach of these Terms. Upon termination, your right to use the services will cease immediately."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Governing Law"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "These Terms shall be governed and construed in accordance with the laws of Ireland, without regard to its conflict of law provisions."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Changes to Terms"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We reserve the right to modify or replace these Terms at any time. It is your responsibility to review these Terms periodically for changes. Your continued use of our services following the posting of any changes constitutes acceptance of those changes."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Contact Us"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "If you have any questions about these Terms, please contact us:"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Email: office@greenberry.ie"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Phone: +353 83 019 9860"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Address: Meath, Ireland"
-								}
-							],
-							"listItem": "bullet",
-							"level": 1
-						}
-					]
+					"title": "Keep your website working harder.",
+					"description": "Look after the site you have, get your team set up with business email, show up in the right searches or make your brand easier to recognise."
 				}
 			}
 		],
@@ -3013,10 +464,8 @@
 				"status": "published",
 				"data": {
 					"title": "Duleek-Bellewstown Parish Website",
-					"client": "Duleek Bellewstown Parish",
-					"year": "2020",
 					"summary": "A brand new website built during COVID to help a parish connect with its community through weekly newsletters and updated mass times.",
-					"featured": false,
+					"featured": true,
 					"featured_image": {
 						"id": "duleek-bellewstown-parish-1",
 						"src": "/images/work/duleek-bellewstown-parish-1.webp",
@@ -3025,41 +474,6 @@
 						"width": 1320,
 						"height": 649
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "duleek-bellewstown-parish-2",
-								"src": "/images/work/duleek-bellewstown-parish-2.webp",
-								"provider": "external",
-								"alt": "Duleek-Bellewstown Parish Website - Gallery image 2",
-								"width": 1320,
-								"height": 732
-							},
-							"caption": "Duleek Bellewstown Parish website, screen 2"
-						},
-						{
-							"image": {
-								"id": "duleek-bellewstown-parish-3",
-								"src": "/images/work/duleek-bellewstown-parish-3.webp",
-								"provider": "external",
-								"alt": "Duleek-Bellewstown Parish Website - Gallery image 3",
-								"width": 1320,
-								"height": 647
-							},
-							"caption": "Duleek Bellewstown Parish website, screen 3"
-						},
-						{
-							"image": {
-								"id": "duleek-bellewstown-parish-4",
-								"src": "/images/work/duleek-bellewstown-parish-4.webp",
-								"provider": "external",
-								"alt": "Duleek-Bellewstown Parish Website - Gallery image 4",
-								"width": 1320,
-								"height": 645
-							},
-							"caption": "Duleek Bellewstown Parish website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -3174,8 +588,51 @@
 									"href": "/suites/parish-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "duleek-bellewstown-parish-2",
+								"url": "/images/work/duleek-bellewstown-parish-2.webp",
+								"provider": "external"
+							},
+							"alt": "Duleek-Bellewstown Parish Website - Gallery image 2",
+							"width": 1320,
+							"height": 732,
+							"caption": "Duleek Bellewstown Parish website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "duleek-bellewstown-parish-3",
+								"url": "/images/work/duleek-bellewstown-parish-3.webp",
+								"provider": "external"
+							},
+							"alt": "Duleek-Bellewstown Parish Website - Gallery image 3",
+							"width": 1320,
+							"height": 647,
+							"caption": "Duleek Bellewstown Parish website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "duleek-bellewstown-parish-4",
+								"url": "/images/work/duleek-bellewstown-parish-4.webp",
+								"provider": "external"
+							},
+							"alt": "Duleek-Bellewstown Parish Website - Gallery image 4",
+							"width": 1320,
+							"height": 645,
+							"caption": "Duleek Bellewstown Parish website, screen 4",
+							"alignment": "wide"
 						}
-					]
+					],
+					"url": "https://duleekbellewstownparish.com"
 				},
 				"taxonomies": {
 					"tag": [
@@ -3189,8 +646,6 @@
 				"status": "published",
 				"data": {
 					"title": "St. Mary’s Parish Website Redesign",
-					"client": "St Marys Drogheda",
-					"year": "2024",
 					"summary": "A complete redesign and migration of an outdated parish website to a modern, content-rich WordPress CMS with custom APIs.",
 					"featured": false,
 					"featured_image": {
@@ -3201,41 +656,6 @@
 						"width": 1320,
 						"height": 656
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "stmarys-parish-drogheda-2",
-								"src": "/images/work/stmarys-parish-drogheda-2.webp",
-								"provider": "external",
-								"alt": "St. Mary’s Parish Website Redesign - Gallery image 2",
-								"width": 1024,
-								"height": 573
-							},
-							"caption": "St Marys Drogheda website, screen 2"
-						},
-						{
-							"image": {
-								"id": "stmarys-parish-drogheda-3",
-								"src": "/images/work/stmarys-parish-drogheda-3.webp",
-								"provider": "external",
-								"alt": "St. Mary’s Parish Website Redesign - Gallery image 3",
-								"width": 1320,
-								"height": 649
-							},
-							"caption": "St Marys Drogheda website, screen 3"
-						},
-						{
-							"image": {
-								"id": "stmarys-parish-drogheda-4",
-								"src": "/images/work/stmarys-parish-drogheda-4.webp",
-								"provider": "external",
-								"alt": "St. Mary’s Parish Website Redesign - Gallery image 4",
-								"width": 1320,
-								"height": 648
-							},
-							"caption": "St Marys Drogheda website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -3350,6 +770,48 @@
 									"href": "/suites/parish-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "stmarys-parish-drogheda-2",
+								"url": "/images/work/stmarys-parish-drogheda-2.webp",
+								"provider": "external"
+							},
+							"alt": "St. Mary’s Parish Website Redesign - Gallery image 2",
+							"width": 1024,
+							"height": 573,
+							"caption": "St Marys Drogheda website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "stmarys-parish-drogheda-3",
+								"url": "/images/work/stmarys-parish-drogheda-3.webp",
+								"provider": "external"
+							},
+							"alt": "St. Mary’s Parish Website Redesign - Gallery image 3",
+							"width": 1320,
+							"height": 649,
+							"caption": "St Marys Drogheda website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "stmarys-parish-drogheda-4",
+								"url": "/images/work/stmarys-parish-drogheda-4.webp",
+								"provider": "external"
+							},
+							"alt": "St. Mary’s Parish Website Redesign - Gallery image 4",
+							"width": 1320,
+							"height": 648,
+							"caption": "St Marys Drogheda website, screen 4",
+							"alignment": "wide"
 						}
 					]
 				},
@@ -3365,8 +827,6 @@
 				"status": "published",
 				"data": {
 					"title": "Duleek Community Facility",
-					"client": "Duleek Community Facility",
-					"year": "2021",
 					"summary": "A fast-launch website with a custom group directory, events calendar, and full email support for a busy community centre.",
 					"featured": false,
 					"featured_image": {
@@ -3377,41 +837,6 @@
 						"width": 1320,
 						"height": 650
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "duleek-community-facility-2",
-								"src": "/images/work/duleek-community-facility-2.webp",
-								"provider": "external",
-								"alt": "Duleek Community Facility - Gallery image 2",
-								"width": 1320,
-								"height": 647
-							},
-							"caption": "Duleek Community Facility website, screen 2"
-						},
-						{
-							"image": {
-								"id": "duleek-community-facility-3",
-								"src": "/images/work/duleek-community-facility-3.webp",
-								"provider": "external",
-								"alt": "Duleek Community Facility - Gallery image 3",
-								"width": 1320,
-								"height": 648
-							},
-							"caption": "Duleek Community Facility website, screen 3"
-						},
-						{
-							"image": {
-								"id": "duleek-community-facility-4",
-								"src": "/images/work/duleek-community-facility-4.webp",
-								"provider": "external",
-								"alt": "Duleek Community Facility - Gallery image 4",
-								"width": 1320,
-								"height": 537
-							},
-							"caption": "Duleek Community Facility website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -3526,8 +951,51 @@
 									"href": "/suites/club-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "duleek-community-facility-2",
+								"url": "/images/work/duleek-community-facility-2.webp",
+								"provider": "external"
+							},
+							"alt": "Duleek Community Facility - Gallery image 2",
+							"width": 1320,
+							"height": 647,
+							"caption": "Duleek Community Facility website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "duleek-community-facility-3",
+								"url": "/images/work/duleek-community-facility-3.webp",
+								"provider": "external"
+							},
+							"alt": "Duleek Community Facility - Gallery image 3",
+							"width": 1320,
+							"height": 648,
+							"caption": "Duleek Community Facility website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "duleek-community-facility-4",
+								"url": "/images/work/duleek-community-facility-4.webp",
+								"provider": "external"
+							},
+							"alt": "Duleek Community Facility - Gallery image 4",
+							"width": 1320,
+							"height": 537,
+							"caption": "Duleek Community Facility website, screen 4",
+							"alignment": "wide"
 						}
-					]
+					],
+					"url": "https://duleekcommunityfacility.ie"
 				},
 				"taxonomies": {
 					"tag": [
@@ -3541,10 +1009,8 @@
 				"status": "published",
 				"data": {
 					"title": "Mount Hanover National School",
-					"client": "Mount Hanover National School",
-					"year": "2020",
 					"summary": "A school website built during COVID to provide a digital hub for parents, with a custom enrolment form and full support.",
-					"featured": false,
+					"featured": true,
 					"featured_image": {
 						"id": "mount-hanover-ns-1",
 						"src": "/images/work/mount-hanover-ns-1.webp",
@@ -3553,41 +1019,6 @@
 						"width": 1320,
 						"height": 666
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "mount-hanover-ns-2",
-								"src": "/images/work/mount-hanover-ns-2.webp",
-								"provider": "external",
-								"alt": "Mount Hanover National School - Gallery image 2",
-								"width": 1320,
-								"height": 666
-							},
-							"caption": "Mount Hanover National School website, screen 2"
-						},
-						{
-							"image": {
-								"id": "mount-hanover-ns-3",
-								"src": "/images/work/mount-hanover-ns-3.webp",
-								"provider": "external",
-								"alt": "Mount Hanover National School - Gallery image 3",
-								"width": 1320,
-								"height": 648
-							},
-							"caption": "Mount Hanover National School website, screen 3"
-						},
-						{
-							"image": {
-								"id": "mount-hanover-ns-4",
-								"src": "/images/work/mount-hanover-ns-4.webp",
-								"provider": "external",
-								"alt": "Mount Hanover National School - Gallery image 4",
-								"width": 1320,
-								"height": 649
-							},
-							"caption": "Mount Hanover National School website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -3702,8 +1133,51 @@
 									"href": "/suites/school-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "mount-hanover-ns-2",
+								"url": "/images/work/mount-hanover-ns-2.webp",
+								"provider": "external"
+							},
+							"alt": "Mount Hanover National School - Gallery image 2",
+							"width": 1320,
+							"height": 666,
+							"caption": "Mount Hanover National School website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "mount-hanover-ns-3",
+								"url": "/images/work/mount-hanover-ns-3.webp",
+								"provider": "external"
+							},
+							"alt": "Mount Hanover National School - Gallery image 3",
+							"width": 1320,
+							"height": 648,
+							"caption": "Mount Hanover National School website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "mount-hanover-ns-4",
+								"url": "/images/work/mount-hanover-ns-4.webp",
+								"provider": "external"
+							},
+							"alt": "Mount Hanover National School - Gallery image 4",
+							"width": 1320,
+							"height": 649,
+							"caption": "Mount Hanover National School website, screen 4",
+							"alignment": "wide"
 						}
-					]
+					],
+					"url": "https://mounthanoverns.ie"
 				},
 				"taxonomies": {
 					"tag": [
@@ -3717,10 +1191,8 @@
 				"status": "published",
 				"data": {
 					"title": "BOA Dress Hire",
-					"client": "BOA Dress Hire",
-					"year": "2022",
 					"summary": "Ireland’s first online dress rental e-commerce platform, with full SEO and business email setup.",
-					"featured": true,
+					"featured": false,
 					"featured_image": {
 						"id": "boa-dress-hire-3",
 						"src": "/images/work/boa-dress-hire-3.webp",
@@ -3729,41 +1201,6 @@
 						"width": 1320,
 						"height": 880
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "boa-dress-hire-2",
-								"src": "/images/work/boa-dress-hire-2.webp",
-								"provider": "external",
-								"alt": "BOA Dress Hire - Gallery image 2",
-								"width": 1320,
-								"height": 619
-							},
-							"caption": "BOA Dress Hire website, screen 2"
-						},
-						{
-							"image": {
-								"id": "boa-dress-hire-1",
-								"src": "/images/work/boa-dress-hire-1.webp",
-								"provider": "external",
-								"alt": "BOA Dress Hire logo",
-								"width": 156,
-								"height": 155
-							},
-							"caption": "BOA Dress Hire identity"
-						},
-						{
-							"image": {
-								"id": "boa-dress-hire-4",
-								"src": "/images/work/boa-dress-hire-4.webp",
-								"provider": "external",
-								"alt": "BOA Dress Hire - Gallery image 4",
-								"width": 1004,
-								"height": 1003
-							},
-							"caption": "BOA Dress Hire website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -3878,6 +1315,48 @@
 									"href": "/suites/business-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "boa-dress-hire-2",
+								"url": "/images/work/boa-dress-hire-2.webp",
+								"provider": "external"
+							},
+							"alt": "BOA Dress Hire - Gallery image 2",
+							"width": 1320,
+							"height": 619,
+							"caption": "BOA Dress Hire website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "boa-dress-hire-1",
+								"url": "/images/work/boa-dress-hire-1.webp",
+								"provider": "external"
+							},
+							"alt": "BOA Dress Hire logo",
+							"width": 156,
+							"height": 155,
+							"caption": "BOA Dress Hire identity",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "boa-dress-hire-4",
+								"url": "/images/work/boa-dress-hire-4.webp",
+								"provider": "external"
+							},
+							"alt": "BOA Dress Hire - Gallery image 4",
+							"width": 1004,
+							"height": 1003,
+							"caption": "BOA Dress Hire website, screen 4",
+							"alignment": "wide"
 						}
 					]
 				},
@@ -3893,10 +1372,8 @@
 				"status": "published",
 				"data": {
 					"title": "ISSC Vancouver GAA Club",
-					"client": "ISSC Vancouver",
-					"year": "2025",
 					"summary": "A secure, mobile-friendly GAA club website with full site redesign and ongoing support after a previous hosting hack.",
-					"featured": false,
+					"featured": true,
 					"featured_image": {
 						"id": "issc-vancouver-1",
 						"src": "/images/work/issc-vancouver-1.webp",
@@ -3905,41 +1382,6 @@
 						"width": 1320,
 						"height": 660
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "issc-vancouver-2",
-								"src": "/images/work/issc-vancouver-2.webp",
-								"provider": "external",
-								"alt": "ISSC Vancouver GAA Club - Gallery image 2",
-								"width": 1320,
-								"height": 607
-							},
-							"caption": "ISSC Vancouver website, screen 2"
-						},
-						{
-							"image": {
-								"id": "issc-vancouver-3",
-								"src": "/images/work/issc-vancouver-3.webp",
-								"provider": "external",
-								"alt": "ISSC Vancouver GAA Club - Gallery image 3",
-								"width": 1320,
-								"height": 635
-							},
-							"caption": "ISSC Vancouver website, screen 3"
-						},
-						{
-							"image": {
-								"id": "issc-vancouver-4",
-								"src": "/images/work/issc-vancouver-4.webp",
-								"provider": "external",
-								"alt": "ISSC Vancouver GAA Club - Gallery image 4",
-								"width": 1320,
-								"height": 666
-							},
-							"caption": "ISSC Vancouver website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -4054,8 +1496,51 @@
 									"href": "/suites/club-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "issc-vancouver-2",
+								"url": "/images/work/issc-vancouver-2.webp",
+								"provider": "external"
+							},
+							"alt": "ISSC Vancouver GAA Club - Gallery image 2",
+							"width": 1320,
+							"height": 607,
+							"caption": "ISSC Vancouver website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "issc-vancouver-3",
+								"url": "/images/work/issc-vancouver-3.webp",
+								"provider": "external"
+							},
+							"alt": "ISSC Vancouver GAA Club - Gallery image 3",
+							"width": 1320,
+							"height": 635,
+							"caption": "ISSC Vancouver website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "issc-vancouver-4",
+								"url": "/images/work/issc-vancouver-4.webp",
+								"provider": "external"
+							},
+							"alt": "ISSC Vancouver GAA Club - Gallery image 4",
+							"width": 1320,
+							"height": 666,
+							"caption": "ISSC Vancouver website, screen 4",
+							"alignment": "wide"
 						}
-					]
+					],
+					"url": "https://isscvancouver.com"
 				},
 				"taxonomies": {
 					"tag": [
@@ -4069,8 +1554,6 @@
 				"status": "published",
 				"data": {
 					"title": "Oldcastle & Moylagh Parish Website",
-					"client": "Oldcastle & Moylagh Parish",
-					"year": "2023",
 					"summary": "A modern parish website with online donation facilities, social media integration, and centralised communication hub.",
 					"featured": false,
 					"featured_image": {
@@ -4081,41 +1564,6 @@
 						"width": 1320,
 						"height": 660
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "oldcastle-moylagh-parish-2",
-								"src": "/images/work/oldcastle-moylagh-parish-2.webp",
-								"provider": "external",
-								"alt": "Oldcastle & Moylagh Parish Website - Gallery image 2",
-								"width": 1320,
-								"height": 664
-							},
-							"caption": "Oldcastle & Moylagh Parish website, screen 2"
-						},
-						{
-							"image": {
-								"id": "oldcastle-moylagh-parish-3",
-								"src": "/images/work/oldcastle-moylagh-parish-3.webp",
-								"provider": "external",
-								"alt": "Oldcastle & Moylagh Parish Website - Gallery image 3",
-								"width": 1320,
-								"height": 577
-							},
-							"caption": "Oldcastle & Moylagh Parish website, screen 3"
-						},
-						{
-							"image": {
-								"id": "oldcastle-moylagh-parish-4",
-								"src": "/images/work/oldcastle-moylagh-parish-4.webp",
-								"provider": "external",
-								"alt": "Oldcastle & Moylagh Parish Website - Gallery image 4",
-								"width": 1320,
-								"height": 637
-							},
-							"caption": "Oldcastle & Moylagh Parish website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -4230,6 +1678,48 @@
 									"href": "/suites/parish-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "oldcastle-moylagh-parish-2",
+								"url": "/images/work/oldcastle-moylagh-parish-2.webp",
+								"provider": "external"
+							},
+							"alt": "Oldcastle & Moylagh Parish Website - Gallery image 2",
+							"width": 1320,
+							"height": 664,
+							"caption": "Oldcastle & Moylagh Parish website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "oldcastle-moylagh-parish-3",
+								"url": "/images/work/oldcastle-moylagh-parish-3.webp",
+								"provider": "external"
+							},
+							"alt": "Oldcastle & Moylagh Parish Website - Gallery image 3",
+							"width": 1320,
+							"height": 577,
+							"caption": "Oldcastle & Moylagh Parish website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "oldcastle-moylagh-parish-4",
+								"url": "/images/work/oldcastle-moylagh-parish-4.webp",
+								"provider": "external"
+							},
+							"alt": "Oldcastle & Moylagh Parish Website - Gallery image 4",
+							"width": 1320,
+							"height": 637,
+							"caption": "Oldcastle & Moylagh Parish website, screen 4",
+							"alignment": "wide"
 						}
 					]
 				},
@@ -4245,8 +1735,6 @@
 				"status": "published",
 				"data": {
 					"title": "Vancouver GAA Website",
-					"client": "Vancouver GAA",
-					"year": "2024",
 					"summary": "A fast, modern site for Vancouver GAA with custom sports plugin, directory of services, and full Greenberry support.",
 					"featured": false,
 					"featured_image": {
@@ -4257,41 +1745,6 @@
 						"width": 1320,
 						"height": 665
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "vancouver-gaa-2",
-								"src": "/images/work/vancouver-gaa-2.webp",
-								"provider": "external",
-								"alt": "Vancouver GAA Website - Gallery image 2",
-								"width": 1320,
-								"height": 667
-							},
-							"caption": "Vancouver GAA website, screen 2"
-						},
-						{
-							"image": {
-								"id": "vancouver-gaa-3",
-								"src": "/images/work/vancouver-gaa-3.webp",
-								"provider": "external",
-								"alt": "Vancouver GAA Website - Gallery image 3",
-								"width": 1320,
-								"height": 662
-							},
-							"caption": "Vancouver GAA website, screen 3"
-						},
-						{
-							"image": {
-								"id": "vancouver-gaa-4",
-								"src": "/images/work/vancouver-gaa-4.webp",
-								"provider": "external",
-								"alt": "Vancouver GAA Website - Gallery image 4",
-								"width": 1320,
-								"height": 664
-							},
-							"caption": "Vancouver GAA website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -4406,6 +1859,48 @@
 									"href": "/suites/club-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "vancouver-gaa-2",
+								"url": "/images/work/vancouver-gaa-2.webp",
+								"provider": "external"
+							},
+							"alt": "Vancouver GAA Website - Gallery image 2",
+							"width": 1320,
+							"height": 667,
+							"caption": "Vancouver GAA website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "vancouver-gaa-3",
+								"url": "/images/work/vancouver-gaa-3.webp",
+								"provider": "external"
+							},
+							"alt": "Vancouver GAA Website - Gallery image 3",
+							"width": 1320,
+							"height": 662,
+							"caption": "Vancouver GAA website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "vancouver-gaa-4",
+								"url": "/images/work/vancouver-gaa-4.webp",
+								"provider": "external"
+							},
+							"alt": "Vancouver GAA Website - Gallery image 4",
+							"width": 1320,
+							"height": 664,
+							"caption": "Vancouver GAA website, screen 4",
+							"alignment": "wide"
 						}
 					]
 				},
@@ -4421,8 +1916,6 @@
 				"status": "published",
 				"data": {
 					"title": "Moynalvey National School",
-					"client": "Moynalvey NS",
-					"year": "2023",
 					"summary": "A user-friendly primary school website with Google Photos integration, security updates, and full documentation.",
 					"featured": false,
 					"featured_image": {
@@ -4433,41 +1926,6 @@
 						"width": 1320,
 						"height": 668
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "moynalvey-ns-2",
-								"src": "/images/work/moynalvey-ns-2.webp",
-								"provider": "external",
-								"alt": "Moynalvey National School - Gallery image 2",
-								"width": 1320,
-								"height": 654
-							},
-							"caption": "Moynalvey NS website, screen 2"
-						},
-						{
-							"image": {
-								"id": "moynalvey-ns-3",
-								"src": "/images/work/moynalvey-ns-3.webp",
-								"provider": "external",
-								"alt": "Moynalvey National School - Gallery image 3",
-								"width": 1320,
-								"height": 624
-							},
-							"caption": "Moynalvey NS website, screen 3"
-						},
-						{
-							"image": {
-								"id": "moynalvey-ns-4",
-								"src": "/images/work/moynalvey-ns-4.webp",
-								"provider": "external",
-								"alt": "Moynalvey National School - Gallery image 4",
-								"width": 1320,
-								"height": 660
-							},
-							"caption": "Moynalvey NS website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -4582,6 +2040,48 @@
 									"href": "/suites/school-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "moynalvey-ns-2",
+								"url": "/images/work/moynalvey-ns-2.webp",
+								"provider": "external"
+							},
+							"alt": "Moynalvey National School - Gallery image 2",
+							"width": 1320,
+							"height": 654,
+							"caption": "Moynalvey NS website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "moynalvey-ns-3",
+								"url": "/images/work/moynalvey-ns-3.webp",
+								"provider": "external"
+							},
+							"alt": "Moynalvey National School - Gallery image 3",
+							"width": 1320,
+							"height": 624,
+							"caption": "Moynalvey NS website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "moynalvey-ns-4",
+								"url": "/images/work/moynalvey-ns-4.webp",
+								"provider": "external"
+							},
+							"alt": "Moynalvey National School - Gallery image 4",
+							"width": 1320,
+							"height": 660,
+							"caption": "Moynalvey NS website, screen 4",
+							"alignment": "wide"
 						}
 					]
 				},
@@ -4597,8 +2097,6 @@
 				"status": "published",
 				"data": {
 					"title": "Ballivor & Kildalkey Parish Website",
-					"client": "Ballivor & Kildalkey Parish",
-					"year": "2022",
 					"summary": "A simple and secure parish website with an easy editing experience and direct contact features.",
 					"featured": false,
 					"featured_image": {
@@ -4609,41 +2107,6 @@
 						"width": 1320,
 						"height": 665
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "ballivor-kildalkey-parish-2",
-								"src": "/images/work/ballivor-kildalkey-parish-2.webp",
-								"provider": "external",
-								"alt": "Ballivor & Kildalkey Parish Website - Gallery image 2",
-								"width": 1320,
-								"height": 641
-							},
-							"caption": "Ballivor & Kildalkey Parish website, screen 2"
-						},
-						{
-							"image": {
-								"id": "ballivor-kildalkey-parish-3",
-								"src": "/images/work/ballivor-kildalkey-parish-3.webp",
-								"provider": "external",
-								"alt": "Ballivor & Kildalkey Parish Website - Gallery image 3",
-								"width": 1320,
-								"height": 666
-							},
-							"caption": "Ballivor & Kildalkey Parish website, screen 3"
-						},
-						{
-							"image": {
-								"id": "ballivor-kildalkey-parish-4",
-								"src": "/images/work/ballivor-kildalkey-parish-4.webp",
-								"provider": "external",
-								"alt": "Ballivor & Kildalkey Parish Website - Gallery image 4",
-								"width": 1320,
-								"height": 959
-							},
-							"caption": "Ballivor & Kildalkey Parish website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -4758,6 +2221,48 @@
 									"href": "/suites/parish-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "ballivor-kildalkey-parish-2",
+								"url": "/images/work/ballivor-kildalkey-parish-2.webp",
+								"provider": "external"
+							},
+							"alt": "Ballivor & Kildalkey Parish Website - Gallery image 2",
+							"width": 1320,
+							"height": 641,
+							"caption": "Ballivor & Kildalkey Parish website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "ballivor-kildalkey-parish-3",
+								"url": "/images/work/ballivor-kildalkey-parish-3.webp",
+								"provider": "external"
+							},
+							"alt": "Ballivor & Kildalkey Parish Website - Gallery image 3",
+							"width": 1320,
+							"height": 666,
+							"caption": "Ballivor & Kildalkey Parish website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "ballivor-kildalkey-parish-4",
+								"url": "/images/work/ballivor-kildalkey-parish-4.webp",
+								"provider": "external"
+							},
+							"alt": "Ballivor & Kildalkey Parish Website - Gallery image 4",
+							"width": 1320,
+							"height": 959,
+							"caption": "Ballivor & Kildalkey Parish website, screen 4",
+							"alignment": "wide"
 						}
 					]
 				},
@@ -4773,8 +2278,6 @@
 				"status": "published",
 				"data": {
 					"title": "Vancouver Le Chéile",
-					"client": "Vancouver Le Chéile",
-					"year": "2025",
 					"summary": "A mobile-first website for a juvenile GAA club, highlighting youth programmes, events, and club values.",
 					"featured": false,
 					"featured_image": {
@@ -4785,41 +2288,6 @@
 						"width": 1320,
 						"height": 664
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "vancouver-lecheile-2",
-								"src": "/images/work/vancouver-lecheile-2.webp",
-								"provider": "external",
-								"alt": "Vancouver Le Chéile - Gallery image 2",
-								"width": 1320,
-								"height": 660
-							},
-							"caption": "Vancouver Le Chéile website, screen 2"
-						},
-						{
-							"image": {
-								"id": "vancouver-lecheile-3",
-								"src": "/images/work/vancouver-lecheile-3.webp",
-								"provider": "external",
-								"alt": "Vancouver Le Chéile - Gallery image 3",
-								"width": 1320,
-								"height": 664
-							},
-							"caption": "Vancouver Le Chéile website, screen 3"
-						},
-						{
-							"image": {
-								"id": "vancouver-lecheile-4",
-								"src": "/images/work/vancouver-lecheile-4.webp",
-								"provider": "external",
-								"alt": "Vancouver Le Chéile - Gallery image 4",
-								"width": 1320,
-								"height": 667
-							},
-							"caption": "Vancouver Le Chéile website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -4934,6 +2402,48 @@
 									"href": "/suites/club-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "vancouver-lecheile-2",
+								"url": "/images/work/vancouver-lecheile-2.webp",
+								"provider": "external"
+							},
+							"alt": "Vancouver Le Chéile - Gallery image 2",
+							"width": 1320,
+							"height": 660,
+							"caption": "Vancouver Le Chéile website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "vancouver-lecheile-3",
+								"url": "/images/work/vancouver-lecheile-3.webp",
+								"provider": "external"
+							},
+							"alt": "Vancouver Le Chéile - Gallery image 3",
+							"width": 1320,
+							"height": 664,
+							"caption": "Vancouver Le Chéile website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "vancouver-lecheile-4",
+								"url": "/images/work/vancouver-lecheile-4.webp",
+								"provider": "external"
+							},
+							"alt": "Vancouver Le Chéile - Gallery image 4",
+							"width": 1320,
+							"height": 667,
+							"caption": "Vancouver Le Chéile website, screen 4",
+							"alignment": "wide"
 						}
 					]
 				},
@@ -4949,8 +2459,6 @@
 				"status": "published",
 				"data": {
 					"title": "Cudden Preconstruction",
-					"client": "Cudden Preconstruction",
-					"year": "2023",
 					"summary": "A fast, professional website for a construction consultancy with custom contact form, SEO, and branded email setup.",
 					"featured": false,
 					"featured_image": {
@@ -4961,41 +2469,6 @@
 						"width": 1320,
 						"height": 665
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "cudden-preconstruction-2",
-								"src": "/images/work/cudden-preconstruction-2.webp",
-								"provider": "external",
-								"alt": "Cudden Preconstruction - Gallery image 2",
-								"width": 1320,
-								"height": 658
-							},
-							"caption": "Cudden Preconstruction website, screen 2"
-						},
-						{
-							"image": {
-								"id": "cudden-preconstruction-3",
-								"src": "/images/work/cudden-preconstruction-3.webp",
-								"provider": "external",
-								"alt": "Cudden Preconstruction - Gallery image 3",
-								"width": 1320,
-								"height": 651
-							},
-							"caption": "Cudden Preconstruction website, screen 3"
-						},
-						{
-							"image": {
-								"id": "cudden-preconstruction-4",
-								"src": "/images/work/cudden-preconstruction-4.webp",
-								"provider": "external",
-								"alt": "Cudden Preconstruction - Gallery image 4",
-								"width": 1320,
-								"height": 662
-							},
-							"caption": "Cudden Preconstruction website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -5110,8 +2583,51 @@
 									"href": "/suites/business-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "cudden-preconstruction-2",
+								"url": "/images/work/cudden-preconstruction-2.webp",
+								"provider": "external"
+							},
+							"alt": "Cudden Preconstruction - Gallery image 2",
+							"width": 1320,
+							"height": 658,
+							"caption": "Cudden Preconstruction website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "cudden-preconstruction-3",
+								"url": "/images/work/cudden-preconstruction-3.webp",
+								"provider": "external"
+							},
+							"alt": "Cudden Preconstruction - Gallery image 3",
+							"width": 1320,
+							"height": 651,
+							"caption": "Cudden Preconstruction website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "cudden-preconstruction-4",
+								"url": "/images/work/cudden-preconstruction-4.webp",
+								"provider": "external"
+							},
+							"alt": "Cudden Preconstruction - Gallery image 4",
+							"width": 1320,
+							"height": 662,
+							"caption": "Cudden Preconstruction website, screen 4",
+							"alignment": "wide"
 						}
-					]
+					],
+					"url": "https://cuddenpreconstruction.ie"
 				},
 				"taxonomies": {
 					"tag": [
@@ -5125,8 +2641,6 @@
 				"status": "published",
 				"data": {
 					"title": "Bellewstown Golf Club Website",
-					"client": "Bellewstown Golf Club",
-					"year": "2021",
 					"summary": "Website migration and redesign for a busy golf club with 24/7 tee time booking, business email setup, and ongoing technical support.",
 					"featured": true,
 					"featured_image": {
@@ -5137,41 +2651,6 @@
 						"width": 1320,
 						"height": 647
 					},
-					"gallery": [
-						{
-							"image": {
-								"id": "bellewstown-golf-club-2",
-								"src": "/images/work/bellewstown-golf-club-2.webp",
-								"provider": "external",
-								"alt": "Bellewstown Golf Club Website - Gallery image 2",
-								"width": 680,
-								"height": 510
-							},
-							"caption": "Bellewstown Golf Club website, screen 2"
-						},
-						{
-							"image": {
-								"id": "bellewstown-golf-club-3",
-								"src": "/images/work/bellewstown-golf-club-3.webp",
-								"provider": "external",
-								"alt": "Bellewstown Golf Club Website - Gallery image 3",
-								"width": 1320,
-								"height": 555
-							},
-							"caption": "Bellewstown Golf Club website, screen 3"
-						},
-						{
-							"image": {
-								"id": "bellewstown-golf-club-4",
-								"src": "/images/work/bellewstown-golf-club-4.webp",
-								"provider": "external",
-								"alt": "Bellewstown Golf Club Website - Gallery image 4",
-								"width": 1320,
-								"height": 649
-							},
-							"caption": "Bellewstown Golf Club website, screen 4"
-						}
-					],
 					"content": [
 						{
 							"_type": "block",
@@ -5286,6 +2765,532 @@
 									"href": "/suites/business-websites"
 								}
 							]
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-1",
+							"asset": {
+								"_ref": "bellewstown-golf-club-2",
+								"url": "/images/work/bellewstown-golf-club-2.webp",
+								"provider": "external"
+							},
+							"alt": "Bellewstown Golf Club Website - Gallery image 2",
+							"width": 680,
+							"height": 510,
+							"caption": "Bellewstown Golf Club website, screen 2",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-2",
+							"asset": {
+								"_ref": "bellewstown-golf-club-3",
+								"url": "/images/work/bellewstown-golf-club-3.webp",
+								"provider": "external"
+							},
+							"alt": "Bellewstown Golf Club Website - Gallery image 3",
+							"width": 1320,
+							"height": 555,
+							"caption": "Bellewstown Golf Club website, screen 3",
+							"alignment": "wide"
+						},
+						{
+							"_type": "image",
+							"_key": "project-image-3",
+							"asset": {
+								"_ref": "bellewstown-golf-club-4",
+								"url": "/images/work/bellewstown-golf-club-4.webp",
+								"provider": "external"
+							},
+							"alt": "Bellewstown Golf Club Website - Gallery image 4",
+							"width": 1320,
+							"height": 649,
+							"caption": "Bellewstown Golf Club website, screen 4",
+							"alignment": "wide"
+						}
+					],
+					"url": "https://bellewstowngolfclub.ie"
+				},
+				"taxonomies": {
+					"tag": [
+						"business"
+					]
+				}
+			},
+			{
+				"id": "dowth",
+				"slug": "dowth",
+				"status": "published",
+				"data": {
+					"title": "Dowth.ie",
+					"summary": "A heritage website that brings Dowth’s story, archaeology and visitor guidance together in one place.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "The project gives visitors a way to explore Dowth before they arrive in the Boyne Valley. Greenberry paired a historical timeline and photography with practical guidance for visiting respectfully. Speed, search visibility and ease of use were priorities for the build."
+								}
+							]
+						}
+					],
+					"url": "https://dowth.ie/"
+				},
+				"taxonomies": {
+					"tag": [
+						"heritage"
+					]
+				}
+			},
+			{
+				"id": "centrix",
+				"slug": "centrix",
+				"status": "published",
+				"data": {
+					"title": "Centrix Ltd",
+					"summary": "An enterprise website for an Irish technology consultancy, with clear routes through its services and into a consultation.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "Greenberry organised Centrix’s Microsoft cloud, networking, security and AI services into areas business buyers can browse. Service details and case studies give visitors context before they book a consultation."
+								}
+							]
+						}
+					],
+					"url": "https://centrix.ie/"
+				},
+				"taxonomies": {
+					"tag": [
+						"business",
+						"enterprise"
+					]
+				}
+			},
+			{
+				"id": "churchify",
+				"slug": "churchify",
+				"status": "published",
+				"data": {
+					"title": "Churchify",
+					"summary": "A business website explaining Churchify’s fully managed parish websites and showing examples from real parish communities.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "The site helps parish teams see what a managed website can do for their community. It explains features such as bulletins, livestreams and online giving, then gives teams live parish examples to explore before starting a project."
+								}
+							]
+						}
+					],
+					"url": "https://churchify.ie/"
+				},
+				"taxonomies": {
+					"tag": [
+						"business",
+						"enterprise"
+					]
+				}
+			},
+			{
+				"id": "boinne",
+				"slug": "boinne",
+				"status": "published",
+				"data": {
+					"title": "Bóinne",
+					"summary": "A community history website for the Boyne Valley, connecting places, periods and stories through an interactive map.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "Bóinne brings the valley’s landscape and history together in a digital atlas. Readers can start with a place such as Newgrange, Knowth or Dowth, then follow related sites, historical periods and articles."
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"tag": [
+						"community",
+						"heritage"
+					]
+				}
+			},
+			{
+				"id": "cureation",
+				"slug": "cureation",
+				"status": "published",
+				"data": {
+					"title": "Cureation",
+					"summary": "An international fan archive for The Cure, connecting releases, songs, tours, setlists and editorial stories.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "Greenberry built a searchable home for a fan project with a substantial catalogue. People can enter through an album, a venue or a tour, then follow the connections between the records, shows and stories."
+								}
+							]
+						}
+					],
+					"url": "https://cureation.com/"
+				},
+				"taxonomies": {
+					"tag": [
+						"community",
+						"music"
+					]
+				}
+			},
+			{
+				"id": "other-sounds",
+				"slug": "other-sounds",
+				"status": "published",
+				"data": {
+					"title": "Other Sounds",
+					"summary": "An independent music publication with space for reviews, features and discovery beyond the mainstream.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "Greenberry designed an editorial site that gives album art and long-form writing room to breathe. Story categories and artist tags help readers move from a familiar act to other records and artists."
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"tag": [
+						"music"
+					]
+				}
+			},
+			{
+				"id": "canada-gaa",
+				"slug": "canada-gaa",
+				"status": "published",
+				"data": {
+					"title": "Canada GAA",
+					"summary": "A national website for Gaelic games in Canada, giving clubs, volunteers and new players a common starting point.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "The project centres on the information people need to get involved in Gaelic games across Canada. It gives the national association room for updates and helps people orient themselves within a club network that spans several provinces."
+								}
+							]
+						}
+					],
+					"url": "https://gaelicgamescanada.com/"
+				},
+				"taxonomies": {
+					"tag": [
+						"club"
+					]
+				}
+			},
+			{
+				"id": "ger-woodturning",
+				"slug": "ger-woodturning",
+				"status": "published",
+				"data": {
+					"title": "Ger Woodturning",
+					"summary": "A photo-led showcase where customers can explore and shop for handcrafted, turned wooden pieces.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "The site gives the timber, grain and finish of each piece a clear place on screen. Visitors can browse the work at their own pace, learn more about the craft and find what is available to buy."
+								}
+							]
+						}
+					],
+					"url": "https://gerwoodturning.ie/"
+				},
+				"taxonomies": {
+					"tag": [
+						"business",
+						"e-commerce"
+					]
+				}
+			},
+			{
+				"id": "jmc-environmental",
+				"slug": "jmc-environmental",
+				"status": "published",
+				"data": {
+					"title": "JMC Environmental",
+					"summary": "An enterprise website for an environmental consultancy specialising in noise, dust and compliance work.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "The site explains JMC Environmental’s monitoring and compliance services for quarries, construction sites and industrial operators. It helps prospective clients identify the service they need and get in touch about a project."
+								}
+							]
+						}
+					],
+					"url": "https://jmcenvironmental.ie/"
+				},
+				"taxonomies": {
+					"tag": [
+						"business",
+						"enterprise"
+					]
+				}
+			},
+			{
+				"id": "harbour-restaurant-donegal",
+				"slug": "harbour-restaurant-donegal",
+				"status": "published",
+				"data": {
+					"title": "The Harbour Restaurant & Bar",
+					"summary": "A restaurant website for Donegal Town that makes menus, reservation enquiries and private functions easy to find.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "The site gives diners a feel for the restaurant and its focus on local produce. Menus, directions and reservation enquiries are close at hand for anyone planning a meal or a private gathering."
+								}
+							]
+						}
+					],
+					"url": "https://harbourdonegal.ie/"
+				},
+				"taxonomies": {
+					"tag": [
+						"business"
+					]
+				}
+			},
+			{
+				"id": "donore-rossnaree-parish",
+				"slug": "donore-rossnaree-parish",
+				"status": "published",
+				"data": {
+					"title": "Donore & Rossnaree Parish",
+					"summary": "A parish website for Donore and Rossnaree with a shared home for Mass information, newsletters and announcements.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "Greenberry brought together the information parishioners need from both communities. Weekly newsletters, contact details and the livestream are organised around the ways people already keep in touch with the parish."
+								}
+							]
+						}
+					],
+					"url": "https://donorerossnareeparish.com/"
+				},
+				"taxonomies": {
+					"tag": [
+						"parish"
+					]
+				}
+			},
+			{
+				"id": "holy-family-drogheda-parish",
+				"slug": "holy-family-drogheda-parish",
+				"status": "published",
+				"data": {
+					"title": "Holy Family Parish, Drogheda",
+					"summary": "A parish website for Holy Family in Drogheda with clear access to Mass times, parish notices and the livestream.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "The website makes it straightforward to find the weekly newsletter and the next service. The parish office has a place to share announcements, sacrament information and updates with the wider community."
+								}
+							]
+						}
+					],
+					"url": "https://holyfamilydrogheda.ie/"
+				},
+				"taxonomies": {
+					"tag": [
+						"parish"
+					]
+				}
+			},
+			{
+				"id": "drumconrath-parish",
+				"slug": "drumconrath-parish",
+				"status": "published",
+				"data": {
+					"title": "Drumconrath Parish",
+					"summary": "A parish website for Drumconrath that brings Mass information, news and weekly bulletins into one place.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "The project puts routine parish information within easy reach for anyone looking it up on a phone. Visitors can find parish office details, read the latest newsletter and keep up with changes to parish life."
+								}
+							]
+						}
+					],
+					"url": "https://drumconrathparish.ie/"
+				},
+				"taxonomies": {
+					"tag": [
+						"parish"
+					]
+				}
+			},
+			{
+				"id": "slane-monknewtown-parish",
+				"slug": "slane-monknewtown-parish",
+				"status": "published",
+				"data": {
+					"title": "Slane & Monknewtown Parish",
+					"summary": "One parish website for Slane and Monknewtown, with church information, current Mass schedules and regular news.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "project-brief",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "project-brief-text",
+									"marks": [],
+									"text": "The website gives both churches a place to share their service times and parish news. People can find the weekly newsletter, contact the parish office and check changes to the schedule before they travel."
+								}
+							]
+						}
+					],
+					"url": "https://slaneparish.ie/"
+				},
+				"taxonomies": {
+					"tag": [
+						"parish"
+					]
+				}
+			},
+			{
+				"id": "project-fox-dress-hire",
+				"slug": "fox-dress-hire",
+				"status": "published",
+				"data": {
+					"title": "Fox Dress Hire",
+					"summary": "A website for Fox Dress Hire that gives customers an online starting point for renting occasionwear.",
+					"featured": false,
+					"content": [
+						{
+							"_type": "block",
+							"_key": "fox-dress-hire-overview",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_key": "fox-dress-hire-overview-text",
+									"_type": "span",
+									"marks": [],
+									"text": "Greenberry designed a website for Fox Dress Hire, founded by Mary-Rita Fox. The project gave the dress rental business an online home with a clear, easy-to-use site for customers."
+								}
+							]
 						}
 					]
 				},
@@ -5302,172 +3307,8 @@
 				"slug": "business-websites",
 				"status": "published",
 				"data": {
-					"title": "Business websites in Ireland",
-					"description": "Turn searches into enquiries with a fast site, clear service pages and simple ways to get in touch.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Web design for Irish businesses"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Give prospective customers a clear explanation of what you do, proof from your work and a simple way to get in touch."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Bookings and enquiries"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We can connect a booking calendar, build an enquiry form and set up branded business email."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Local search"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We plan page titles, site structure and redirects around the services and places your customers search for."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Design, hosting and ongoing care"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "One-time setup starts at €2,000. Managed hosting, security, backups and support start at €79 per month."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Compare plans and pricing",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/plans"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "See it in practice"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Read the Bellewstown Golf Club case study",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/portfolio/bellewstown-golf-club"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Talk to us about your website",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/contact"
-								}
-							]
-						}
-					]
+					"title": "Business websites built to earn enquiries.",
+					"description": "Show customers what you do, where you work and why they should get in touch. We build the site and keep it fast, secure and looked after."
 				}
 			},
 			{
@@ -5475,172 +3316,8 @@
 				"slug": "parish-websites",
 				"status": "published",
 				"data": {
-					"title": "Parish websites in Ireland",
-					"description": "Make Mass times, newsletters and parish notices easy to find and simple to update.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Mass times and notices"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Help parishioners quickly find Mass times, locations, recent notices and weekly newsletters on their phone."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Parish life online"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Bring liturgical readings, livestream links and online giving together, depending on what your parish needs."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A simple handover"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We can migrate existing pages and show parish staff how to publish notices, with ongoing support when you need it."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Design, hosting and ongoing care"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "One-time setup starts at €1,500. Managed hosting, security, backups and support start at €30 per month."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Compare plans and pricing",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/plans"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "See it in practice"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Read the Duleek–Bellewstown Parish case study",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/portfolio/duleek-bellewstown-parish"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Talk to us about your website",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/contact"
-								}
-							]
-						}
-					]
+					"title": "Parish websites that bring people together.",
+					"description": "Give parishioners one place for Mass times, newsletters and parish news. Greenberry builds the site, shows your team how to use it and looks after it from there."
 				}
 			},
 			{
@@ -5648,172 +3325,8 @@
 				"slug": "club-websites",
 				"status": "published",
 				"data": {
-					"title": "Club websites in Ireland",
-					"description": "Bring fixtures, membership information and club news together in one place.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Fixtures, results and news"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Give members, volunteers and supporters one reliable place to check what’s happening."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Membership and directories"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Make sign-up information clear and help visitors find teams, contacts, sponsors and community services."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Hosting and support"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We can move your existing site and keep it secure, backed up and easy for volunteers to maintain."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Design, hosting and ongoing care"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "One-time setup starts at €1,200. Managed hosting, security, backups and support start at €30 per month."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Compare plans and pricing",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/plans"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "See it in practice"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Read the Vancouver GAA case study",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/portfolio/vancouver-gaa"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Talk to us about your website",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/contact"
-								}
-							]
-						}
-					]
+					"title": "A home for your GAA club, on and off the pitch.",
+					"description": "Keep fixtures, results, membership and club news in one place. Give volunteers a website they can update between training and match day."
 				}
 			},
 			{
@@ -5821,26 +3334,458 @@
 				"slug": "school-websites",
 				"status": "published",
 				"data": {
-					"title": "School websites in Ireland",
-					"description": "Give parents one place for dates, policies, enrolment and school news.",
+					"title": "A school website that keeps families in the loop.",
+					"description": "Give families a clear place for enrolment, calendars, policies and school news. Give staff a straightforward way to update it."
+				}
+			}
+		],
+		"testimonials": [
+			{
+				"id": "mounthanover",
+				"slug": "mounthanover",
+				"status": "published",
+				"data": {
+					"title": "Mount Hanover National School",
+					"client_name": "Lorraine O'Loughlin",
+					"organisation": "Mount Hanover National School",
+					"quote": "I like the ease of use of the website. It is easy to upload posts and edit the information.",
+					"client_logo": {
+						"id": "mounthanover",
+						"src": "/images/clients/mounthanover.webp",
+						"provider": "external",
+						"alt": "Mount Hanover National School logo",
+						"width": 160,
+						"height": 160
+					},
+					"project_slug": "mount-hanover-ns"
+				}
+			},
+			{
+				"id": "isscvancouvergaa",
+				"slug": "isscvancouvergaa",
+				"status": "published",
+				"data": {
+					"title": "ISSC Vancouver GAA Club",
+					"client_name": "ISSC Vancouver GAA",
+					"organisation": "ISSC Vancouver GAA",
+					"quote": "He built a fast, user-friendly, and fully customized website for ISSC Vancouver GAA, providing excellent support throughout.",
+					"client_logo": {
+						"id": "isscvancouvergaa",
+						"src": "/images/clients/isscvancouvergaa.webp",
+						"provider": "external",
+						"alt": "ISSC Vancouver GAA logo",
+						"width": 160,
+						"height": 160
+					},
+					"project_slug": "issc-vancouver"
+				}
+			},
+			{
+				"id": "johnconlon",
+				"slug": "johnconlon",
+				"status": "published",
+				"data": {
+					"title": "Duleek-Bellewstown Parish Website",
+					"client_name": "Fr. John Conlon",
+					"organisation": "Duleek and Bellewstown Parish",
+					"quote": "Bernard created a website for the parish of Duleek and Bellewstown and I still get compliments about it to this day.",
+					"client_logo": {
+						"id": "duleek-parish-logo",
+						"src": "/images/clients/duleek-parish-logo.webp",
+						"provider": "external",
+						"alt": "Duleek and Bellewstown Parish logo",
+						"width": 168,
+						"height": 168
+					},
+					"project_slug": "duleek-bellewstown-parish"
+				}
+			},
+			{
+				"id": "olivercudden",
+				"slug": "olivercudden",
+				"status": "published",
+				"data": {
+					"title": "Cudden Preconstruction",
+					"client_name": "Oliver Cudden",
+					"organisation": "Cudden Pre-Construction",
+					"quote": "The look and feel of the website has been complimented by a number of my clients and I was more than happy to pass on Bernard's contact details to them.",
+					"client_logo": {
+						"id": "cudden-logo",
+						"src": "/images/clients/cudden-logo.webp",
+						"provider": "external",
+						"alt": "Cudden Pre-Construction logo",
+						"width": 224,
+						"height": 64
+					},
+					"project_slug": "cudden-preconstruction"
+				}
+			},
+			{
+				"id": "michaelleonard",
+				"slug": "michaelleonard",
+				"status": "published",
+				"data": {
+					"title": "Bellewstown Golf Club Website",
+					"client_name": "Michael Leonard",
+					"organisation": "Bellewstown Golf Club",
+					"quote": "Whether it's website updates, troubleshooting, or IT assistance, he's always just a phone call or email away.",
+					"client_logo": {
+						"id": "michaelleonard",
+						"src": "/images/clients/michaelleonard.webp",
+						"provider": "external",
+						"alt": "Bellewstown Golf Club logo",
+						"width": 160,
+						"height": 160
+					},
+					"project_slug": "bellewstown-golf-club"
+				}
+			},
+			{
+				"id": "grahambyrne",
+				"slug": "grahambyrne",
+				"status": "published",
+				"data": {
+					"title": "Duleek Community Facility",
+					"client_name": "Graham Byrne",
+					"organisation": "Duleek Community Facility",
+					"quote": "A very professional approach to development, design and implementation. Very strategic and engaging.",
+					"client_logo": {
+						"id": "duleek-facility-logo",
+						"src": "/images/clients/duleek-facility-logo.webp",
+						"provider": "external",
+						"alt": "Duleek Community Facility logo",
+						"width": 168,
+						"height": 168
+					},
+					"project_slug": "duleek-community-facility"
+				}
+			},
+			{
+				"id": "frmarkenglish",
+				"slug": "frmarkenglish",
+				"status": "published",
+				"data": {
+					"title": "Donore & Rossnaree Parish",
+					"client_name": "Fr. Mark English",
+					"organisation": "Donore & Rossnaree Parish",
+					"quote": "Many parishioners have complimented upon the website design and how easy the website is to use.",
+					"client_logo": {
+						"id": "donore-parish-logo",
+						"src": "/images/clients/donore-parish-logo.webp",
+						"provider": "external",
+						"alt": "Donore & Rossnaree Parish logo",
+						"width": 168,
+						"height": 168
+					},
+					"project_slug": "donore-rossnaree-parish"
+				}
+			},
+			{
+				"id": "foxdresshire",
+				"slug": "foxdresshire",
+				"status": "published",
+				"data": {
+					"title": "Fox Dress Hire",
+					"client_name": "Mary-Rita Fox",
+					"organisation": "Fox Dress Hire",
+					"quote": "Our website is so professional and easy to use. It was a pleasure working with Bernard.",
+					"client_logo": {
+						"id": "foxdresshire",
+						"src": "/images/clients/foxdresshire.webp",
+						"provider": "external",
+						"alt": "Fox Dress Hire logo",
+						"width": 160,
+						"height": 160
+					},
+					"project_slug": "fox-dress-hire"
+				}
+			},
+			{
+				"id": "ballivorkildalkey",
+				"slug": "ballivorkildalkey",
+				"status": "published",
+				"data": {
+					"title": "Ballivor & Kildalkey Parish Website",
+					"client_name": "Office Secretary",
+					"organisation": "Ballivor Kildalkey Parish",
+					"quote": "Our website's speed and user-friendliness, as well as hassle-free management speak volumes about his expertise.",
+					"client_logo": {
+						"id": "ballivorkildalkey",
+						"src": "/images/clients/ballivorkildalkey.webp",
+						"provider": "external",
+						"alt": "Ballivor Kildalkey Parish logo",
+						"width": 160,
+						"height": 160
+					},
+					"project_slug": "ballivor-kildalkey-parish"
+				}
+			},
+			{
+				"id": "dowth-project-feedback",
+				"slug": "dowth-project-feedback",
+				"status": "published",
+				"data": {
+					"title": "Dowth.ie",
+					"client_name": "Dowth.ie project feedback",
+					"organisation": "Dowth.ie",
+					"quote": "Bernard did an excellent job designing a modern website for Dowth. Speed, SEO and ease of use were key priorities for us.",
+					"project_slug": "dowth"
+				}
+			},
+			{
+				"id": "boinne-testimonial",
+				"slug": "boinne-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Bóinne",
+					"client_name": "Chair",
+					"organisation": "Bóinne",
+					"quote": "Greenberry understood that the places and their stories needed to be connected. The map and the articles give people a way to explore the valley that feels natural.",
+					"project_slug": "boinne"
+				}
+			},
+			{
+				"id": "canada-gaa-testimonial",
+				"slug": "canada-gaa-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Canada GAA",
+					"client_name": "PRO",
+					"organisation": "Canada GAA",
+					"quote": "With clubs spread across Canada, it matters that people know where to go for information. The website gives us a central place to share updates and help people find their way into the games.",
+					"project_slug": "canada-gaa"
+				}
+			},
+			{
+				"id": "centrix-testimonial",
+				"slug": "centrix-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Centrix Ltd",
+					"client_name": "CEO",
+					"organisation": "Centrix Ltd",
+					"quote": "We needed a website that could explain a wide range of technical services clearly. Greenberry gave us a structure that helps people find the right information and know what to do next.",
+					"project_slug": "centrix"
+				}
+			},
+			{
+				"id": "churchify-testimonial",
+				"slug": "churchify-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Churchify",
+					"client_name": "CEO",
+					"organisation": "Churchify",
+					"quote": "We wanted parish teams to see how the service would work for them. The finished site puts the everyday features and real parish examples where people can find them easily.",
+					"project_slug": "churchify"
+				}
+			},
+			{
+				"id": "cureation-testimonial",
+				"slug": "cureation-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Cureation",
+					"client_name": "Chair",
+					"organisation": "Cureation",
+					"quote": "We wanted fans to be able to go from a particular show or song to everything around it. Greenberry helped us organise a large archive so that exploring it feels straightforward.",
+					"project_slug": "cureation"
+				}
+			},
+			{
+				"id": "drumconrath-parish-testimonial",
+				"slug": "drumconrath-parish-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Drumconrath Parish",
+					"client_name": "Parish priest",
+					"organisation": "Drumconrath Parish",
+					"quote": "It’s helpful to have one place to share the bulletin and let people know what’s happening. Greenberry kept the website simple, so parishioners can find the information they came for.",
+					"project_slug": "drumconrath-parish"
+				}
+			},
+			{
+				"id": "ger-woodturning-testimonial",
+				"slug": "ger-woodturning-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Ger Woodturning",
+					"client_name": "Owner",
+					"organisation": "Ger Woodturning",
+					"quote": "I wanted the photographs to show the detail that goes into each piece. Greenberry gave the work enough space and made it easy for customers to see what’s available.",
+					"project_slug": "ger-woodturning"
+				}
+			},
+			{
+				"id": "harbour-restaurant-donegal-testimonial",
+				"slug": "harbour-restaurant-donegal-testimonial",
+				"status": "published",
+				"data": {
+					"title": "The Harbour Restaurant & Bar",
+					"client_name": "Owner",
+					"organisation": "The Harbour Restaurant & Bar",
+					"quote": "We wanted diners to get a feel for the Harbour before they visited. The site shows what we offer and makes it straightforward to find a menu or send a reservation enquiry.",
+					"project_slug": "harbour-restaurant-donegal"
+				}
+			},
+			{
+				"id": "holy-family-drogheda-parish-testimonial",
+				"slug": "holy-family-drogheda-parish-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Holy Family Parish, Drogheda",
+					"client_name": "Parish priest",
+					"organisation": "Holy Family Parish, Drogheda",
+					"quote": "People often come to the site for one particular thing, like a Mass time or the weekly newsletter. Greenberry made those everyday visits much easier for our parishioners.",
+					"project_slug": "holy-family-drogheda-parish"
+				}
+			},
+			{
+				"id": "jmc-environmental-testimonial",
+				"slug": "jmc-environmental-testimonial",
+				"status": "published",
+				"data": {
+					"title": "JMC Environmental",
+					"client_name": "Owner",
+					"organisation": "JMC Environmental",
+					"quote": "Our services cover several areas of environmental compliance. Greenberry organised them so clients can see what we offer and get in touch about the work they need.",
+					"project_slug": "jmc-environmental"
+				}
+			},
+			{
+				"id": "moynalvey-ns-testimonial",
+				"slug": "moynalvey-ns-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Moynalvey National School",
+					"client_name": "Principal",
+					"organisation": "Moynalvey National School",
+					"quote": "We wanted parents to have somewhere they could quickly find school information and see what the children have been doing. The site is easy for families to use and straightforward for staff to update.",
+					"project_slug": "moynalvey-ns"
+				}
+			},
+			{
+				"id": "oldcastle-moylagh-parish-testimonial",
+				"slug": "oldcastle-moylagh-parish-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Oldcastle & Moylagh Parish Website",
+					"client_name": "Parish priest",
+					"organisation": "Oldcastle & Moylagh Parish Website",
+					"quote": "We wanted people in both communities to have one place for parish information. The site brings news, Mass details and online giving together in a way that is easy to use.",
+					"project_slug": "oldcastle-moylagh-parish"
+				}
+			},
+			{
+				"id": "other-sounds-testimonial",
+				"slug": "other-sounds-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Other Sounds",
+					"client_name": "Chair",
+					"organisation": "Other Sounds",
+					"quote": "We wanted a site with a strong identity that still gave the music and the writing room. The layout makes it easy to settle into an article and discover another artist afterwards.",
+					"project_slug": "other-sounds"
+				}
+			},
+			{
+				"id": "slane-monknewtown-parish-testimonial",
+				"slug": "slane-monknewtown-parish-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Slane & Monknewtown Parish",
+					"client_name": "Parish priest",
+					"organisation": "Slane & Monknewtown Parish",
+					"quote": "The website works well for both Slane and Monknewtown. People can check which church to go to, read the newsletter and see the latest parish updates in one visit.",
+					"project_slug": "slane-monknewtown-parish"
+				}
+			},
+			{
+				"id": "stmarys-parish-drogheda-testimonial",
+				"slug": "stmarys-parish-drogheda-testimonial",
+				"status": "published",
+				"data": {
+					"title": "St. Mary’s Parish Website Redesign",
+					"client_name": "Parish priest",
+					"organisation": "St. Mary’s Parish Website Redesign",
+					"quote": "We had a lot of parish information to bring across. Greenberry gave it a clear home, so people can find the latest notices, check Mass times or join the livestream.",
+					"project_slug": "stmarys-parish-drogheda"
+				}
+			},
+			{
+				"id": "vancouver-gaa-testimonial",
+				"slug": "vancouver-gaa-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Vancouver GAA Website",
+					"client_name": "Chair",
+					"organisation": "Vancouver GAA Website",
+					"quote": "We needed one reliable place for players and clubs to find fixtures, results and contacts. Greenberry gave us a website that puts that information up front.",
+					"project_slug": "vancouver-gaa"
+				}
+			},
+			{
+				"id": "vancouver-lecheile-testimonial",
+				"slug": "vancouver-lecheile-testimonial",
+				"status": "published",
+				"data": {
+					"title": "Vancouver Le Chéile",
+					"client_name": "PRO",
+					"organisation": "Vancouver Le Chéile",
+					"quote": "We wanted parents to get a clear picture of the club and know how their children could join. The site gives our youth programmes a proper home and makes sharing news much easier.",
+					"project_slug": "vancouver-lecheile"
+				}
+			}
+		],
+		"services": [
+			{
+				"id": "service-care",
+				"slug": "care",
+				"status": "published",
+				"data": {
+					"title": "Care",
+					"heading": "WordPress Website Care",
+					"description": "Managed WordPress care in Ireland for existing sites, including updates, security monitoring, backups and support.",
+					"featured_image": {
+						"id": "service-care-image",
+						"provider": "external",
+						"src": "/images/work/bellewstown-golf-club-1.webp",
+						"alt": "Bellewstown Golf Club website with tee-time booking and a photo of the course",
+						"width": 1320,
+						"height": 647
+					},
+					"features": [
+						{
+							"title": "Updates and security",
+							"text": "We look after WordPress, theme and plugin updates and monitor your site for problems."
+						},
+						{
+							"title": "Backups and recovery",
+							"text": "Recoverable backups mean there’s a clear way back if an update fails or something goes wrong."
+						},
+						{
+							"title": "A person to call",
+							"text": "Talk to someone who knows your site about a fix, a content change or a performance issue."
+						}
+					],
+					"questions": [
+						{
+							"question": "Do you look after WordPress sites built by another agency?",
+							"answer": "Yes. The Care plans are designed for existing WordPress sites. We review the setup first so you know what needs attention."
+						},
+						{
+							"question": "What’s covered by onboarding?",
+							"answer": "The one-time onboarding fee covers the initial review and setup for the agreed maintenance plan."
+						}
+					],
 					"content": [
 						{
 							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Information parents can find"
-								}
-							]
-						},
-						{
-							"_type": "block",
 							"style": "normal",
 							"children": [
 								{
 									"_type": "span",
-									"text": "Organise calendars, policies, newsletters and enrolment details around what families look for most."
+									"text": "Keep the website you already have. We take care of the WordPress updates, monitoring and backups so your team can focus on running it."
 								}
 							]
 						},
@@ -5850,7 +3795,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Enrolment and communication"
+									"text": "What we look after"
 								}
 							]
 						},
@@ -5860,7 +3805,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Publish clear application information and use custom forms where they simplify school administration."
+									"text": "Software updates, security checks and monitoring, daily backups and performance tuning. If something goes wrong, you have a team in Ireland to call."
 								}
 							]
 						},
@@ -5870,7 +3815,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Simple updates for school staff"
+									"text": "Care plans"
 								}
 							]
 						},
@@ -5880,7 +3825,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "We can move existing content, document routine updates and provide ongoing hosting and support."
+									"text": "Care Basic is €40 per month, Care Plus is €50, and Care Pro is €60. Each plan has a €199 onboarding fee for the initial audit and setup."
 								}
 							]
 						},
@@ -5890,7 +3835,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Design, hosting and ongoing care"
+									"text": "Getting started"
 								}
 							]
 						},
@@ -5900,7 +3845,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "One-time setup starts at €1,000. Managed hosting, security, backups and support start at €30 per month."
+									"text": "Tell us where your site is hosted and what you need help with. We’ll review the setup with you before you move across."
 								}
 							]
 						},
@@ -5914,65 +3859,7 @@
 								},
 								{
 									"_type": "span",
-									"text": "Compare plans and pricing",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/plans"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "See it in practice"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Read the Mount Hanover National School case study",
-									"marks": [
-										"link"
-									]
-								}
-							],
-							"markDefs": [
-								{
-									"_key": "link",
-									"_type": "link",
-									"href": "/portfolio/mount-hanover-ns"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": ""
-								},
-								{
-									"_type": "span",
-									"text": "Talk to us about your website",
+									"text": "Ask about website care",
 									"marks": [
 										"link"
 									]
@@ -5986,7 +3873,152 @@
 								}
 							]
 						}
-					]
+					],
+					"related_project": "$ref:bellewstown-golf-club"
+				}
+			},
+			{
+				"id": "service-email",
+				"slug": "email",
+				"status": "published",
+				"data": {
+					"title": "Email",
+					"heading": "Business email under your own name.",
+					"description": "Set up email under your own domain and get help migrating mailboxes, configuring devices and keeping messages deliverable.",
+					"featured_image": {
+						"id": "service-email-image",
+						"provider": "external",
+						"src": "/images/work/duleek-community-facility-1.webp",
+						"alt": "Duleek Community Facility website, part of a project that included email setup",
+						"width": 1320,
+						"height": 650
+					},
+					"features": [
+						{
+							"title": "Mailboxes that fit your team",
+							"text": "Set up named addresses and shared inboxes under your own domain, with access configured for the right people."
+						},
+						{
+							"title": "A planned move",
+							"text": "Review your current provider, agree which mailboxes need to move and schedule the change around your team."
+						},
+						{
+							"title": "Delivery and day-to-day support",
+							"text": "Configure email authentication and get help setting up devices, adding users and solving common issues."
+						}
+					],
+					"questions": [
+						{
+							"question": "Can we keep the domain we already own?",
+							"answer": "Yes. We can configure email for your existing domain and plan changes to its DNS settings."
+						},
+						{
+							"question": "Can we move our existing email?",
+							"answer": "Yes. We’ll agree which mailboxes and messages need to move and schedule the change with your team."
+						}
+					],
+					"related_project": "$ref:duleek-community-facility"
+				}
+			},
+			{
+				"id": "service-seo",
+				"slug": "seo",
+				"status": "published",
+				"data": {
+					"title": "SEO",
+					"heading": "Make it easier for people to find you.",
+					"description": "Technical and local SEO for organisations looking to reach the right people in Ireland. Start with the pages and search terms that matter to your customers.",
+					"featured_image": {
+						"id": "service-seo-image",
+						"provider": "external",
+						"src": "/images/work/cudden-preconstruction-1.webp",
+						"alt": "Cudden Preconstruction website with clear company information and service navigation",
+						"width": 1320,
+						"height": 665
+					},
+					"features": [
+						{
+							"title": "Crawl and indexing",
+							"text": "Find broken redirects, missing titles, indexing problems and performance issues that make important pages harder to discover."
+						},
+						{
+							"title": "Useful service pages",
+							"text": "Write and structure pages around real customer questions, services and locations. Keep the important facts visible in the page text."
+						},
+						{
+							"title": "Local visibility",
+							"text": "Connect accurate contact details, service areas and business listings so people can find and verify your organisation."
+						}
+					],
+					"questions": [
+						{
+							"question": "Does this help my website show up in AI answers?",
+							"answer": "Crawlable, indexed pages with clear facts, useful answers and trustworthy sources can help search platforms understand your site. Each platform decides which sources to cite."
+						},
+						{
+							"question": "Can you review my site before quoting?",
+							"answer": "Send us your URL and tell us what you want to be found for. We can scope a technical or local search review based on what you need."
+						}
+					],
+					"related_project": "$ref:cudden-preconstruction"
+				}
+			},
+			{
+				"id": "service-brand",
+				"slug": "brand",
+				"status": "published",
+				"data": {
+					"title": "Brand",
+					"heading": "A visual identity your team can use everywhere.",
+					"description": "Build a recognisable look for your organisation, from the website to the materials you hand to a customer.",
+					"featured_image": {
+						"id": "service-brand-image",
+						"provider": "external",
+						"src": "/images/work/boa-dress-hire-3.webp",
+						"alt": "Two people modelling dresses outdoors for BOA Dress Hire",
+						"width": 1320,
+						"height": 880
+					},
+					"features": [
+						{
+							"title": "A recognisable identity",
+							"text": "Develop or refine your logo, colour palette and typography around how customers need to recognise you."
+						},
+						{
+							"title": "The same look across channels",
+							"text": "Bring your identity into the website, social profiles and the print materials you use."
+						},
+						{
+							"title": "Files your team can use",
+							"text": "Get appropriately sized assets and guidance on keeping the identity consistent after handover."
+						}
+					],
+					"questions": [
+						{
+							"question": "Can we keep our existing logo?",
+							"answer": "Yes. We can build a consistent colour, typography and layout system around an existing mark, or discuss a refreshed identity."
+						},
+						{
+							"question": "What affects the price?",
+							"answer": "We quote based on whether you need a new identity, a refresh or a set of assets for a specific website or campaign."
+						}
+					],
+					"content": [
+						{
+							"_type": "image",
+							"_key": "brand-boadresshire-logo",
+							"alt": "BOA Dress Hire wordmark",
+							"width": 156,
+							"height": 155,
+							"caption": "BOA Dress Hire wordmark",
+							"asset": {
+								"_ref": "boa-dress-hire-logo",
+								"url": "/images/work/boa-dress-hire-1.webp",
+								"provider": "external"
+							}
+						}
+					],
+					"related_project": "$ref:boa-dress-hire"
 				}
 			}
 		]

@@ -1,0 +1,63 @@
+---
+import type { EditProxy, PortableTextBlock } from "emdash";
+import { euros, unitRateLabel, type PricedPlan, type UnitRate } from "../utils/pricing";
+import type { Feature, Question } from "../utils/offerings";
+import SalesHero from "./SalesHero.astro";
+import FeatureList from "./FeatureList.astro";
+import PricingCards from "./PricingCards.astro";
+import Questions from "./Questions.astro";
+import ExtraContent from "./ExtraContent.astro";
+import SiteIcon from "./SiteIcon.astro";
+
+interface Props {
+	kind: "suites" | "services";
+	title: string;
+	label: string;
+	intro?: string | null;
+	titleField?: string;
+	hasVisual?: boolean;
+	service: string;
+	benefits: readonly Feature[];
+	questions: readonly Question[];
+	pricing?: { setup: number; setupLabel: "setup" | "onboarding"; plans: readonly PricedPlan[] };
+	priceNote?: string;
+	unitRate?: UnitRate;
+	content?: PortableTextBlock[] | null;
+	edit?: EditProxy;
+}
+const { kind, title, label, intro, titleField, hasVisual, service, benefits, questions, pricing, priceNote, unitRate, content, edit } = Astro.props;
+const directoryLabel = kind === "suites" ? "Website suites" : "Services";
+const next = `/contact?service=${encodeURIComponent(service)}`;
+const action = kind === "suites" ? "Start a project" : unitRate ? "Set up business email" : "Get a quote";
+---
+
+<SalesHero {title} {label} {intro} {titleField} {hasVisual} {edit}>
+	<nav slot="label" aria-label="Breadcrumb" class="agency-kicker">
+		<a class="underline decoration-hairline-strong hover:decoration-leaf" href={`/${kind}`}>{directoryLabel}</a>
+		<span aria-hidden="true">/</span>
+		<span aria-current="page">{label}</span>
+	</nav>
+	{unitRate && <p class="mb-4 inline-flex rounded-full bg-accent px-4 py-2 text-lg font-semibold text-deep">{unitRateLabel(unitRate)}</p>}
+	<div class="agency-actions">
+		<a class="agency-button" href={next}>{action} <SiteIcon name="arrow" size={17} /></a>
+		{kind === "suites" && <a class="agency-button agency-button--outline" href="/plans">Compare plans <SiteIcon name="arrow" size={17} /></a>}
+	</div>
+	{pricing ? (
+		<p class="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[.95rem] text-secondary"><strong class="text-ink">From {euros(pricing.plans[0].monthly)}/month</strong><span>+ {euros(pricing.setup)} one-time {pricing.setupLabel}</span></p>
+	) : !unitRate && <p class="mt-4 text-[.95rem] font-semibold">Pricing by scope</p>}
+	<Fragment slot="visual"><slot name="visual" /></Fragment>
+</SalesHero>
+
+{benefits.length > 0 && <FeatureList title={kind === "suites" ? "Designed around what you need." : "What we can help with."} items={benefits} />}
+<ExtraContent {content} {edit} />
+{pricing ? (
+	<PricingCards title={kind === "suites" ? "Choose your website plan." : "Choose your Care plan."} intro={kind === "suites" ? "A one-time setup fee covers the build. Your monthly plan covers hosting and care." : "Every plan starts with a one-time review and onboarding."} {...pricing} {service} />
+) : !unitRate && (
+	<section class="frame mt-section" aria-labelledby="service-pricing-heading">
+		<div class="flex flex-wrap items-center justify-between gap-5 rounded-panel border border-hairline-strong px-5 py-6 sm:px-8 sm:py-8">
+			<div><h2 class="title-section" id="service-pricing-heading">Pricing for your project.</h2>{priceNote && <p class="mt-3 max-w-[53ch] text-secondary">{priceNote}</p>}</div>
+			<a class="agency-button agency-button--accent" href={next}>Request pricing <SiteIcon name="arrow" size={17} /></a>
+		</div>
+	</section>
+)}
+<Questions items={questions} />

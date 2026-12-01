@@ -1,0 +1,119 @@
+---
+import type { ClientTestimonial } from "../utils/testimonials";
+import { projectPath } from "../utils/site";
+import ClientQuote from "./ClientQuote.astro";
+import SiteRating from "./SiteRating.astro";
+
+interface Props { items: ClientTestimonial[] }
+const { items } = Astro.props;
+const multiple = items.length > 1;
+---
+
+{items.length > 0 && (
+	<section class="frame mt-section" aria-labelledby="reviews-heading" aria-roledescription={multiple ? "carousel" : undefined}>
+		<div class="testimonials grid gap-7 rounded-panel border border-hairline-strong bg-panel" data-testimonials>
+			<header>
+				<p class="agency-kicker"><span aria-hidden="true"></span>Client testimonials</p>
+				<h2 class="title-section mt-3" id="reviews-heading">What our clients say.</h2>
+				<SiteRating class="mt-5 rounded-full bg-accent px-3 py-1.5 text-deep" />
+			</header>
+			<div class="min-w-0">
+				<ul class="testimonials__slides relative flex list-none items-start overflow-x-auto overscroll-x-contain" tabindex={multiple ? 0 : undefined} aria-label={multiple ? "Client quotes. Use the left and right arrow keys to browse." : "Client quotes"}>
+					{items.map((item) => (
+						<li class="w-full shrink-0">
+							<ClientQuote review={item} href={item.projectSlug ? projectPath(item.projectSlug) : undefined} />
+						</li>
+					))}
+				</ul>
+				{multiple && <span class="sr-only" aria-live="polite" data-announcement></span>}
+			</div>
+		</div>
+	</section>
+)}
+
+<script>
+	const interval = 5500;
+
+	for (const slider of document.querySelectorAll<HTMLElement>("[data-testimonials]")) {
+		const track = slider.querySelector<HTMLElement>(".testimonials__slides");
+		const announcement = slider.querySelector<HTMLElement>("[data-announcement]");
+		if (!track || !announcement) continue;
+
+		const slides = [...track.querySelectorAll<HTMLLIElement>(":scope > li")];
+		const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+		let active = 0;
+		let visible = false;
+		let hovering = false;
+		let interacting = false;
+		let timer: number | undefined;
+		track.dataset.enhanced = "";
+		for (const slide of slides.slice(1)) slide.inert = true;
+
+		const updateActive = (index: number) => {
+			if (index === active) return;
+			slides[active].inert = true;
+			active = index;
+			slides[active].inert = false;
+		};
+		const select = (index: number) => {
+			updateActive((index + slides.length) % slides.length);
+			track.scrollLeft = active * track.clientWidth;
+		};
+		const shouldRotate = () =>
+			visible && !motionPreference.matches && !hovering && !interacting &&
+			!slider.matches(":focus-within") && !document.hidden;
+		const schedule = () => {
+			window.clearTimeout(timer);
+			if (!shouldRotate()) return;
+			timer = window.setTimeout(() => {
+				select(active + 1);
+				schedule();
+			}, interval);
+		};
+
+		new IntersectionObserver(([entry]) => {
+			visible = entry.intersectionRatio >= .35;
+			schedule();
+		}, { threshold: .35 }).observe(track);
+		motionPreference.addEventListener("change", schedule);
+		document.addEventListener("visibilitychange", schedule);
+		slider.addEventListener("pointerenter", (event) => {
+			if (event.pointerType === "mouse") {
+				hovering = true;
+				schedule();
+			}
+		});
+		slider.addEventListener("pointerleave", () => { hovering = false; schedule(); });
+		track.addEventListener("pointerdown", () => { interacting = true; schedule(); });
+		track.addEventListener("pointercancel", () => { interacting = false; schedule(); });
+		window.addEventListener("pointerup", () => {
+			if (interacting) {
+				interacting = false;
+				schedule();
+			}
+		});
+		slider.addEventListener("focusin", schedule);
+		slider.addEventListener("focusout", () => queueMicrotask(schedule));
+
+		track.addEventListener("keydown", (event) => {
+			if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+			event.preventDefault();
+			select(active + (event.key === "ArrowLeft" ? -1 : 1));
+			announcement.textContent = slides[active].querySelector("figcaption")?.innerText.trim() ?? "";
+		});
+		track.addEventListener("scroll", () => {
+			if (!track.clientWidth) return;
+			updateActive(Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth))));
+			schedule();
+		}, { passive: true });
+		new ResizeObserver(() => select(active)).observe(track);
+	}
+</script>
+
+<style>
+	.testimonials { padding: clamp(1.3rem, 4vw, 3.65rem); }
+	.testimonials__slides { scroll-snap-type: x mandatory; }
+	.testimonials__slides[data-enhanced] { scrollbar-width: none; }
+	.testimonials__slides li { scroll-snap-align: start; }
+	@media (min-width: 760px) { .testimonials { grid-template-columns: minmax(0, .8fr) minmax(0, 1.55fr); column-gap: clamp(2rem, 5vw, 5rem); } }
+</style>

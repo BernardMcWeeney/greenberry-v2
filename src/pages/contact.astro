@@ -1,0 +1,31 @@
+---
+import { getEmDashEntry, getSeoMeta } from "emdash";
+import Base from "../layouts/Base.astro";
+import EnquiryForm from "../components/EnquiryForm.astro";
+import ExtraContent from "../components/ExtraContent.astro";
+import SalesHero from "../components/SalesHero.astro";
+import SiteIcon from "../components/SiteIcon.astro";
+import { ORGANIZATION_ID, SITE_URL } from "../utils/site";
+
+const { entry, error, cacheHint } = await getEmDashEntry("pages", "contact");
+if (error) return new Response("Could not load the contact page", { status: 500 });
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint ?? { tags: ["pages"] });
+const legacyTitles = ["Contact Greenberry", "Let’s talk about your website."];
+const title = entry?.data.title && !legacyTitles.includes(entry.data.title) ? entry.data.title : "Tell us what you need from your website.";
+const intro = entry?.data.title && !legacyTitles.includes(entry.data.title) && entry.data.description
+	? entry.data.description : "Tell us a little about your organisation, what you need and when. We’ll come back with the next steps.";
+const seoTitle = "Contact Greenberry for a Website Quote";
+const seo = entry ? getSeoMeta(entry, { siteUrl: SITE_URL, path: "/contact", defaultTitle: seoTitle, defaultDescription: intro }) : undefined;
+---
+
+<Base title={seo?.title ?? seoTitle} pageTitle={seo?.ogTitle} description={seo?.description ?? intro} image={seo?.ogImage} canonical={seo?.canonical} robots={seo?.robots} structuredData={{ "@context": "https://schema.org", "@type": "ContactPage", url: `${SITE_URL}/contact`, name: title, mainEntity: { "@id": ORGANIZATION_ID } }} content={entry ? { collection: "pages", id: entry.data.id, slug: entry.id } : undefined}>
+	<SalesHero label="Contact Greenberry" {title} {intro} edit={entry?.edit}>
+		<dl class="grid max-w-[26rem] gap-3 border-t border-hairline-strong pt-4 sm:grid-cols-2 sm:gap-x-5">
+			<div><dt class="label">Email</dt><dd class="mt-1"><a class="arrow-link font-semibold" href="mailto:office@greenberry.ie">office@greenberry.ie</a></dd></div>
+			<div><dt class="label">Phone</dt><dd class="mt-1"><a class="arrow-link font-semibold" href="tel:+353830199860">+353 83 019 9860</a></dd></div>
+		</dl>
+		<p class="mt-4 flex items-center gap-2 text-sm text-secondary"><SiteIcon name="pin" size={17} /> Co. Meath, working across Ireland</p>
+		<EnquiryForm slot="visual" heading="Start a project" />
+	</SalesHero>
+	<ExtraContent content={entry?.data.content} edit={entry?.edit} />
+</Base>

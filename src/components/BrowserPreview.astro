@@ -1,0 +1,55 @@
+---
+import type { MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+import type { Artwork } from "../utils/offerings";
+import ArtworkImage from "./ArtworkImage.astro";
+import SiteIcon from "./SiteIcon.astro";
+
+interface Props {
+	art?: Artwork;
+	image?: MediaValue | null;
+	mobile?: Artwork;
+	domain?: string;
+	label?: string;
+	href?: string;
+	priority?: boolean;
+}
+const { art, image, mobile, domain, label, href, priority } = Astro.props;
+const width = art?.width ?? image?.width;
+const height = art?.height ?? image?.height;
+const ratio = width && height ? Math.max(1.45, Math.min(2.2, width / height)) : 1.65;
+const sizes = "(min-width: 1440px) 535px, (min-width: 920px) 39vw, 83vw";
+---
+
+{(art || image) && (
+	<figure class="preview overflow-hidden rounded-panel border border-hairline bg-panel">
+		<div class:list={["preview__stage relative bg-deep", mobile && "preview__stage--paired"]}>
+			<div class="preview__browser overflow-hidden rounded-lg bg-white">
+				<div class="preview__toolbar flex items-center justify-between gap-2 text-deep">
+					<span class="preview__dots flex shrink-0 gap-1" aria-hidden="true"><i></i><i></i><i></i></span>
+					{domain && <span class="min-w-0 truncate">{domain}</span>}
+				</div>
+				<div class="preview__screen overflow-hidden" style={`--preview-ratio: ${ratio}`}>
+					{art ? <ArtworkImage {art} {sizes} {priority} class="block h-full w-full object-cover object-top" /> : <Image {image} {sizes} {priority} />}
+				</div>
+			</div>
+			{mobile && <div class="preview__phone absolute overflow-hidden bg-white"><ArtworkImage art={mobile} priority={false} class="block w-full" /></div>}
+		</div>
+		{label && (
+			<figcaption class="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
+				{href ? <a class="arrow-link justify-between w-full" {href}><span>{label}</span><SiteIcon name="external" size={17} /></a> : <span>{label}</span>}
+			</figcaption>
+		)}
+	</figure>
+)}
+
+<style>
+	.preview__stage { padding: clamp(1rem, 3.4vw, 2.85rem); background-color: var(--greenberry-deep); }
+	.preview__stage--paired { padding-inline-end: clamp(3.1rem, 7vw, 6.4rem); }
+	.preview__browser { outline: 1px solid rgb(255 255 255 / .15); }
+	.preview__toolbar { min-height: 1.6rem; padding: .25rem .55rem; background: #ebf0df; font: .61rem var(--font-label); }
+	.preview__dots i { display: block; width: .32rem; height: .32rem; border-radius: 50%; background: #7e9c88; }
+	.preview__screen { aspect-ratio: var(--preview-ratio); }
+	.preview__screen :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+	.preview__phone { inset: auto clamp(.7rem, 2.3vw, 2rem) clamp(.6rem, 2.1vw, 1.6rem) auto; width: 23%; border: .22rem solid var(--greenberry-deep); border-radius: clamp(.55rem, 1.4vw, 1.2rem); outline: 1px solid var(--greenberry-accent); }
+</style>

@@ -1,0 +1,43 @@
+---
+import { euros, type PricedPlan } from "../utils/pricing";
+import SectionHeading from "./SectionHeading.astro";
+import SiteIcon from "./SiteIcon.astro";
+
+interface Props {
+	title: string;
+	intro: string;
+	setup: number;
+	setupLabel: "setup" | "onboarding";
+	plans: readonly PricedPlan[];
+	service: string;
+}
+const { title, intro, setup, setupLabel, plans, service } = Astro.props;
+---
+
+<section class="frame mt-section" aria-labelledby="pricing-heading">
+	<SectionHeading id="pricing-heading" {title} {intro} />
+	<ul class="mt-6 grid list-none gap-3 md:grid-cols-3 md:gap-4">
+		{plans.map((plan, index) => (
+			<li class:list={["flex min-w-0 flex-col rounded-panel border border-hairline-strong p-5 sm:p-6 lg:p-8", index === 1 && "pricing-featured border-leaf"]}>
+				<div class="md:min-h-20">
+					<h3 class="text-2xl md:text-3xl">{plan.name}</h3>
+					<p class="mt-2 leading-snug text-secondary">{plan.description}</p>
+				</div>
+				<p class="mt-4 flex flex-wrap items-baseline gap-1.5"><strong class="plan-price leading-none">{euros(plan.monthly)}</strong><span> / month</span></p>
+				<p class="mt-1 text-sm text-secondary">+ {euros(setup)} one-time {setupLabel}</p>
+				<ul class="mt-5 grid list-none gap-2 border-t border-hairline pt-4 text-[.95rem]">
+					{plan.features.map((feature) => <li class="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-2"><SiteIcon name="check" size={16} /><span>{feature}</span></li>)}
+				</ul>
+				<div class="mt-auto pt-6">
+					<a class:list={["agency-button", index !== 1 && "agency-button--outline"]} href={`/contact?service=${service}&plan=${plan.key}`}>Choose {plan.name} <SiteIcon name="arrow" size={17} /></a>
+				</div>
+			</li>
+		))}
+	</ul>
+</section>
+
+<style>
+	.plan-price { font-size: clamp(2.6rem, 4.65vw, 4rem); font-weight: 690; letter-spacing: -.065em; }
+	.pricing-featured { outline: 1px solid var(--color-brand); outline-offset: -2px; }
+	li :global(svg) { margin-top: .15rem; }
+</style>

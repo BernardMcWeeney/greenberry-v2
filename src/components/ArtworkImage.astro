@@ -1,0 +1,24 @@
+---
+import type { Artwork } from "../utils/offerings";
+
+interface Props {
+	art: Artwork;
+	class?: string;
+	sizes?: string;
+	priority?: boolean;
+}
+const { art, class: className, sizes = "(min-width: 1024px) 42vw, 90vw", priority } = Astro.props;
+---
+
+<img
+	src={art.src}
+	srcset={art.thumbnail ? `${art.thumbnail} ${art.thumbnailWidth ?? 680}w, ${art.src} ${art.width}w` : undefined}
+	sizes={art.thumbnail ? sizes : undefined}
+	alt={art.alt}
+	width={art.width}
+	height={art.height}
+	loading={priority ? "eager" : "lazy"}
+	fetchpriority={priority ? "high" : undefined}
+	decoding="async"
+	class={className}
+/>

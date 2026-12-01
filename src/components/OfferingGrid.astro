@@ -1,0 +1,78 @@
+---
+import { getRequestContext, type EditProxy, type MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+import { suiteCards, type Artwork } from "../utils/offerings";
+import type { SuiteKey } from "../utils/pricing";
+import { getServicePresentation, getServices, servicePriceLabel, type ExistingService } from "../utils/services";
+import { servicePath } from "../utils/site";
+import ArtworkImage from "./ArtworkImage.astro";
+import SectionHeading from "./SectionHeading.astro";
+import SiteIcon from "./SiteIcon.astro";
+
+interface Props {
+	kind: "suites" | "services";
+	title?: string;
+	intro?: string;
+	compact?: boolean;
+}
+const { kind, title, intro, compact = false } = Astro.props;
+interface Card {
+	href: string;
+	title: string;
+	description?: string | null;
+	key?: SuiteKey | ExistingService;
+	art?: Artwork;
+	image?: MediaValue;
+	price: string;
+	edit?: EditProxy;
+}
+const services = kind === "services" ? await getServices() : undefined;
+if (services && Astro.cache?.enabled) Astro.cache.set(services.cacheHint ?? { tags: ["services"] });
+const items: Card[] = services ? services.entries.map(({ id, data, edit }) => ({
+	href: servicePath(id), title: data.title, description: data.description, image: data.featured_image,
+	key: getServicePresentation(id)?.icon, price: servicePriceLabel(id), edit,
+})) : suiteCards;
+const label = kind === "suites" ? "Website suites" : "Services";
+const Heading = title ? "h3" : "h2";
+const sizes = compact ? "(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 90vw" : "(min-width: 640px) 45vw, 90vw";
+const artworkClass = "h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.035] motion-reduce:group-hover:scale-100";
+const editing = getRequestContext()?.editMode;
+---
+
+{items.length > 0 && <section class="frame mt-section" aria-labelledby={title ? `${kind}-heading` : undefined} aria-label={title ? undefined : label}>
+	{title && (
+		<SectionHeading id={`${kind}-heading`} {title} {label} {intro}>
+			<a class="arrow-link" href={`/${kind}`}>Explore {kind} <SiteIcon name="arrow" size={17} /></a>
+		</SectionHeading>
+	)}
+	<ul class:list={["grid list-none gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-5", title && "mt-6", compact && "xl:grid-cols-4"]}>
+		{items.map((item) => (
+			<li>
+				<a class="offering group flex h-full flex-col overflow-hidden rounded-panel border border-hairline bg-panel no-underline transition-colors hover:border-leaf focus-visible:border-leaf" href={item.href}>
+					{(item.art || item.image || (editing && item.edit)) && (
+						<div class="offering__art overflow-hidden bg-wash" {...item.edit?.featured_image}>
+							{item.art && <ArtworkImage art={item.art} {sizes} class={artworkClass} />}
+							{item.image && <Image image={item.image} {sizes} class={artworkClass} />}
+						</div>
+					)}
+					<div class="flex flex-1 flex-col items-start p-4 sm:p-5 lg:p-6">
+						{item.key && <span class="mb-3 grid size-9 place-items-center rounded-full bg-accent text-deep"><SiteIcon name={item.key} size={19} /></span>}
+						<div class="mb-4">
+							<Heading class="offering__title" {...item.edit?.title}>{item.title}</Heading>
+							{item.description && <p class="mt-2 text-secondary" {...item.edit?.description}>{item.description}</p>}
+						</div>
+						<span class="mt-auto flex w-full flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3 text-sm font-semibold">
+							<span>{item.price}</span><SiteIcon name="arrow" size={17} />
+						</span>
+					</div>
+				</a>
+			</li>
+		))}
+	</ul>
+</section>}
+
+<style>
+	.offering__art { aspect-ratio: 2; border-block-end: 1px solid var(--color-border); }
+	.offering__art :global(picture) { display: block; height: 100%; }
+	.offering__title { font-size: clamp(1.55rem, 3vw, 2.45rem); line-height: 1; letter-spacing: -.05em; }
+</style>

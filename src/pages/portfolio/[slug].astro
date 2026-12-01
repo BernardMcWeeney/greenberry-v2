@@ -1,559 +1,133 @@
 ---
-import {
-	decodeSlug,
-	getEmDashCollection,
-	getEmDashEntry,
-	getSeoMeta,
-} from "emdash";
+import { decodeSlug, getEditMeta, getEmDashCollection, getEmDashEntry, getSeoMeta } from "emdash";
 import { Image, PortableText } from "emdash/ui";
+import type { Project } from "../../../emdash-env";
 import Base from "../../layouts/Base.astro";
+import ClientQuote from "../../components/ClientQuote.astro";
+import ProjectGallery from "../../components/ProjectGallery.astro";
+import SalesHero from "../../components/SalesHero.astro";
+import SiteIcon from "../../components/SiteIcon.astro";
+import type { LegacyProjectFields } from "../../utils/legacy-content";
 import { absoluteImageUrl } from "../../utils/media";
-import { breadcrumbSchema, PORTFOLIO_PATH, projectPath, safeExternalUrl, SITE_URL } from "../../utils/site";
+import { splitProjectPictures, type ProjectPicture } from "../../utils/project-media";
+import { getClientTestimonials } from "../../utils/testimonials";
+import { suites } from "../../utils/offerings";
+import { breadcrumbSchema, ORGANIZATION_ID, PORTFOLIO_PATH, projectPath, safeExternalUrl, SITE_URL } from "../../utils/site";
 
 const slug = decodeSlug(Astro.params.slug);
-
-if (!slug || slug.includes(".")) {
-	return Astro.rewrite("/404");
-}
-
-const {
-	entry: project,
-	error,
-	cacheHint: projectCacheHint,
-} = await getEmDashEntry("projects", slug);
-
+if (!slug || slug.includes(".")) return Astro.rewrite("/404");
+const { entry: project, error, cacheHint } = await getEmDashEntry<"projects", Project & LegacyProjectFields>("projects", slug);
 if (error) return new Response("Could not load the project", { status: 500 });
-if (!project) {
-	return Astro.rewrite("/404");
-}
+if (!project) return Astro.rewrite("/404");
 
-// The next project is the next older one, so the links walk the whole
-// archive. The range includes this project and any that share its publish
-// date, so the next one is whichever entry follows this project in the same
-// order; the oldest project gets none. Without a date (a draft in preview)
-// the next is the newest project.
+// Include projects with the same publication date so the links follow the archive order.
 const publishedAt = project.data.publishedAt;
-const olderResult = await getEmDashCollection("projects", {
-	orderBy: { published_at: "desc" },
-	limit: 4,
-	...(publishedAt
-		? { where: { published_at: { lte: publishedAt.toISOString() } } }
-		: {}),
-});
-if (olderResult.error) {
-	return new Response("Could not load related projects", { status: 500 });
-}
-const { entries: olderProjects, cacheHint: olderCacheHint } = olderResult;
-const currentIndex = olderProjects.findIndex((p) => p.id === project.id);
-const nextProject =
-	currentIndex >= 0
-		? olderProjects[currentIndex + 1]
-		: olderProjects.find((p) => p.id !== project.id);
+const [older, reviews] = await Promise.all([
+	getEmDashCollection("projects", {
+		orderBy: { published_at: "desc" },
+		limit: 4,
+		...(publishedAt ? { where: { published_at: { lte: publishedAt.toISOString() } } } : {}),
+	}),
+	getClientTestimonials(),
+]);
 if (Astro.cache?.enabled) {
-	Astro.cache.set(projectCacheHint);
-	Astro.cache.set(olderCacheHint);
+	Astro.cache.set(cacheHint);
+	Astro.cache.set(older.cacheHint);
+	Astro.cache.set(reviews.cacheHint ?? { tags: ["testimonials"] });
+	if (reviews.legacyCacheHint) Astro.cache.set(reviews.legacyCacheHint);
 }
+const currentIndex = older.entries.findIndex((entry) => entry.id === project.id);
+const nextProject = currentIndex >= 0 ? older.entries[currentIndex + 1] : older.entries[0];
 
-const projectUrl = safeExternalUrl(project.data.url);
-const seo = getSeoMeta(project, {
-	siteUrl: SITE_URL,
-	path: projectPath(slug),
-	defaultDescription: project.data.summary,
-	defaultOgImage: project.data.featured_image
-		? absoluteImageUrl(project.data.featured_image, SITE_URL)
-		: undefined,
+const relatedTags = { parish: "parish", club: "club", school: "education", business: "business" } as const;
+const { title, summary, client, year, featured_image: cover } = project.data;
+const tags = project.data.terms?.tag ?? [];
+const relatedSuite = suites.find((item) => tags.some((tag) => tag.slug === relatedTags[item.key]));
+const website = safeExternalUrl(project.data.url);
+const domain = website ? new URL(website).hostname.replace(/^www\./, "") : undefined;
+const clientReviews = reviews.entries.filter((review) => review.projectSlug === project.id);
+const gallery = (project.data.gallery ?? []).filter((item) => item.image);
+const body = project.data.content ?? [];
+const editing = Boolean(getEditMeta(body));
+const { story, pictures } = editing ? { story: body, pictures: [] } : splitProjectPictures(body);
+const candidates: ProjectPicture[] = [...(cover ? [{ image: cover, caption: cover.caption || "Project cover" }] : []), ...pictures, ...(editing ? [] : gallery)];
+const used = new Set<string>();
+const projectPictures = candidates.filter(({ image }) => {
+	const key = image.src ?? `${image.provider ?? "local"}:${image.id}`;
+	if (used.has(key)) return false;
+	used.add(key);
+	return true;
 });
-
-const { client, year, summary } = project.data;
-const disciplines = project.data.terms?.tag ?? [];
-const websiteLabel = projectUrl
-	? new URL(projectUrl).host.replace(/^www\./, "")
-	: undefined;
-const hasMeta = Boolean(
-	client || year || disciplines.length > 0 || projectUrl,
-);
-
-const figures = (project.data.gallery ?? []).filter((item) => item.image);
-
-// Figures run full, half, half. A half with no partner goes full width.
-function isHalf(index: number): boolean {
-	const position = index % 3;
-	return position === 2 || (position === 1 && index < figures.length - 1);
-}
-
-function pad(n: number): string {
-	return String(n).padStart(2, "0");
-}
-
-const fullSizes = "(min-width: 1680px) 1600px, (min-width: 768px) 96vw, 150vw";
-const halfSizes = "(min-width: 1680px) 1200px, (min-width: 768px) 72vw, 150vw";
+const path = projectPath(slug);
+const socialImage = cover ? absoluteImageUrl(cover, SITE_URL) : undefined;
+const seo = getSeoMeta(project, { siteUrl: SITE_URL, path, defaultDescription: summary, defaultOgImage: socialImage });
+const { "@context": context, ...breadcrumbs } = breadcrumbSchema([
+	{ name: "Home", path: "/" }, { name: "Our Work", path: PORTFOLIO_PATH }, { name: title, path },
+]);
+const structuredData = {
+	"@context": context,
+	"@graph": [breadcrumbs, {
+		"@type": "CreativeWork", name: title, description: summary, url: new URL(path, SITE_URL).href, image: socialImage,
+		creator: { "@id": ORGANIZATION_ID },
+	}],
+};
 ---
 
-<Base
-	title={seo.title}
-	pageTitle={seo.ogTitle}
-	description={seo.description}
-	image={seo.ogImage}
-	canonical={seo.canonical}
-	robots={seo.robots}
-	structuredData={breadcrumbSchema([
-		{ name: "Home", path: "/" },
-		{ name: "Portfolio", path: PORTFOLIO_PATH },
-		{ name: project.data.title, path: projectPath(slug) },
-	])}
-	content={{ collection: "projects", id: project.data.id, slug }}
->
-	<article class="case">
-		<header class="case-head frame">
-			<a href={PORTFOLIO_PATH} class="case-back label arrow-link arrow-link--back">
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.5"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M4 12h16M13 5l7 7-7 7" />
-				</svg>
-				Portfolio
-			</a>
-			<h1 class="case-title" {...project.edit.title}>
-				{project.data.title || "Untitled"}
-			</h1>
-		</header>
+<Base title={seo.title} pageTitle={seo.ogTitle} description={seo.description} image={seo.ogImage} canonical={seo.canonical} robots={seo.robots} hideFooterCta {structuredData} content={{ collection: "projects", id: project.data.id, slug }}>
+	<article>
+		<SalesHero label="Client project" {title} intro={summary} introField="summary" edit={project.edit}>
+			<nav slot="label" aria-label="Breadcrumb" class="agency-kicker">
+				<a class="underline decoration-hairline-strong hover:decoration-leaf" href={PORTFOLIO_PATH}>Our Work</a><span aria-hidden="true">/</span><span aria-current="page">Case study</span>
+			</nav>
+			{(client || year || tags.length > 0) && (
+				<ul class="flex list-none flex-wrap items-center gap-2">
+					{client && <li class="rounded-full border border-hairline px-3 py-1 text-sm" {...project.edit.client}>{client}</li>}
+					{year && <li class="rounded-full border border-hairline px-3 py-1 text-sm" {...project.edit.year}>{year}</li>}
+					{tags.map((tag) => <li><a class="inline-flex rounded-full border border-hairline px-3 py-1 text-sm no-underline hover:border-leaf" href={`${PORTFOLIO_PATH}?tag=${encodeURIComponent(tag.slug)}`}>{tag.label}</a></li>)}
+				</ul>
+			)}
+			{website && <a class="agency-button agency-button--outline mt-4" href={website} {...project.edit.url}>Visit the website <SiteIcon name="external" size={17} /></a>}
+			{projectPictures.length > 0 && <ProjectGallery slot="visual" pictures={projectPictures} project={title} {domain} edit={project.edit} />}
+		</SalesHero>
 
-		{
-			(summary || hasMeta) && (
-				<div class="case-intro frame">
-					{summary && (
-						<p class="case-lead" {...project.edit.summary}>
-							{summary}
-						</p>
-					)}
-					{hasMeta && (
-						<dl class="case-meta">
-							{client && (
-								<div class="case-meta__row">
-									<dt class="label">Client</dt>
-									<dd {...project.edit.client}>{client}</dd>
-								</div>
-							)}
-							{year && (
-								<div class="case-meta__row">
-									<dt class="label">Year</dt>
-									<dd class="case-meta__year" {...project.edit.year}>
-										{year}
-									</dd>
-								</div>
-							)}
-							{disciplines.length > 0 && (
-								<div class="case-meta__row">
-									<dt class="label">
-										{disciplines.length === 1 ? "Sector" : "Sectors"}
-									</dt>
-									<dd>
-										<ul class="case-meta__tags" role="list">
-											{disciplines.map((term) => (
-												<li>
-													<a href={`${PORTFOLIO_PATH}?tag=${encodeURIComponent(term.slug)}`}>
-														{term.label}
-													</a>
-												</li>
-											))}
-										</ul>
-									</dd>
-								</div>
-							)}
-							{projectUrl && (
-								<div class="case-meta__row">
-									<dt class="label">Website</dt>
-									<dd>
-										<a
-											href={projectUrl}
-											class="case-meta__site"
-											target="_blank"
-											rel="noopener noreferrer"
-											{...project.edit.url}
-										>
-											{websiteLabel}
-											<svg
-												viewBox="0 0 24 24"
-												fill="none"
-												stroke="currentColor"
-												stroke-width="1.5"
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												aria-hidden="true"
-											>
-												<path d="M7 17 17 7M8 7h9v9" />
-											</svg>
-											<span class="sr-only">(opens in a new tab)</span>
-										</a>
-									</dd>
-								</div>
-							)}
-						</dl>
-					)}
-				</div>
-			)
-		}
-
-		{
-			project.data.featured_image && (
-				<div class="case-cover frame">
-					<div class="case-cover__media media" {...project.edit.featured_image}>
-						<Image
-							image={project.data.featured_image}
-							sizes="(min-width: 1680px) 1600px, (min-width: 768px) 100vw, 150vw"
-							priority
-						/>
-					</div>
-				</div>
-			)
-		}
-
-		<div class="case-body frame">
-			<div class="prose prose-hang" {...project.edit.content}>
-				<PortableText value={project.data.content} />
+		{(story.length > 0 || editing || clientReviews.length > 0) && (
+			<div class:list={["frame mt-section grid items-start gap-8", story.length > 0 && clientReviews.length > 0 && "lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-16"]}>
+				{(story.length > 0 || editing) && (
+					<div class="case-story prose min-w-0 max-w-[65ch]" {...project.edit.content}><PortableText value={story} /></div>
+				)}
+				{clientReviews.length > 0 && (
+					<aside class="min-w-0 rounded-panel border border-hairline border-t-4 border-t-accent bg-panel p-5 sm:p-6" aria-labelledby="case-client-feedback">
+						<h2 class="agency-kicker mb-4" id="case-client-feedback">What the client said</h2>
+						<ul class="grid list-none gap-6">{clientReviews.map((review) => <li><ClientQuote {review} compact /></li>)}</ul>
+					</aside>
+				)}
 			</div>
-		</div>
-
-		{
-			figures.length > 0 && (
-				<div class="case-gallery frame" {...project.edit.gallery}>
-					{figures.map((item, i) => (
-						<figure class:list={["case-figure", { "case-figure--half": isHalf(i) }]}>
-							<div class="case-figure__media media">
-								<Image image={item.image} sizes={isHalf(i) ? halfSizes : fullSizes} />
-							</div>
-							<figcaption class="label">
-								<span class="case-figure__number">Fig. {pad(i + 1)}</span>
-								{item.caption && ` — ${item.caption}`}
-							</figcaption>
-						</figure>
-					))}
-				</div>
-			)
-		}
+		)}
+		{editing && gallery.length > 0 && (
+			<div class="frame mt-section grid gap-5 md:grid-cols-2" {...project.edit.gallery}>
+				{gallery.map((item) => <figure><Image image={item.image} />{item.caption && <figcaption>{item.caption}</figcaption>}</figure>)}
+			</div>
+		)}
 	</article>
 
-	{
-		nextProject && (
-			<section class="case-next frame" aria-labelledby="case-next-heading">
-				<h2 class="label case-next__heading" id="case-next-heading">
-					Next project
-				</h2>
-				<div class="case-next__body media-group">
-					<a href={projectPath(nextProject.id)} class="case-next__link">
-						<span class="case-next__title" {...nextProject.edit.title}>
-							{nextProject.data.title || "Untitled"}
-						</span>
-						<svg
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							aria-hidden="true"
-						>
-							<path d="M4 12h16M13 5l7 7-7 7" />
-						</svg>
-					</a>
-					{nextProject.data.featured_image && (
-						<a
-							href={projectPath(nextProject.id)}
-							class="case-next__media"
-							tabindex="-1"
-							aria-hidden="true"
-						>
-							<div class="case-next__image media" {...nextProject.edit.featured_image}>
-								<Image
-									image={nextProject.data.featured_image}
-									alt=""
-									sizes="(min-width: 1680px) 1600px, 100vw"
-								/>
-							</div>
-						</a>
-					)}
-				</div>
-			</section>
-		)
-	}
+	<section class="frame mt-section" aria-labelledby="project-cta">
+		<div class="flex flex-wrap items-end justify-between gap-5 border-y border-hairline-strong py-6 sm:py-8">
+			<h2 class="title-section" id="project-cta">Planning something similar?</h2>
+			<div class="agency-actions">
+				{relatedSuite && <a class="agency-button agency-button--outline" href={`/suites/${relatedSuite.slug}`}>Websites for {relatedSuite.title === "GAA Clubs" ? "GAA clubs" : relatedSuite.title.toLowerCase()} <SiteIcon name="arrow" size={17} /></a>}
+				<a class="agency-button" href={relatedSuite ? `/contact?service=${relatedSuite.key}` : "/contact"}>Start a project <SiteIcon name="arrow" size={17} /></a>
+			</div>
+		</div>
+	</section>
+	{nextProject && (
+		<nav class="frame mt-6 flex flex-wrap items-baseline justify-between gap-3" aria-label="More client work">
+			<a class="arrow-link text-sm" href={PORTFOLIO_PATH}><SiteIcon name="back" size={17} /> All projects</a>
+			<a class="arrow-link text-sm" href={projectPath(nextProject.id)}><span>Next project · {nextProject.data.title}</span><SiteIcon name="arrow" size={17} /></a>
+		</nav>
+	)}
 </Base>
 
 <style>
-	/* Head */
-	.case-head {
-		padding-block-start: var(--page-head-space);
-	}
-
-	.case-back {
-		padding-block: 0.375rem;
-		font-weight: 400;
-		color: var(--color-muted);
-		transition:
-			color var(--transition-fast),
-			text-decoration-color var(--transition-base);
-	}
-
-	.case-back:is(:hover, :focus-visible) {
-		color: var(--color-text);
-	}
-
-	.case-title {
-		margin-block-start: var(--spacing-lg);
-		font-size: var(--font-size-title);
-		line-height: var(--leading-none);
-		overflow-wrap: anywhere;
-	}
-
-	/* Intro: summary and facts */
-	.case-intro {
-		display: grid;
-		gap: var(--spacing-2xl) var(--gutter);
-		margin-block-start: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
-	}
-
-	.case-lead {
-		max-width: 34ch;
-		font-size: var(--font-size-2xl);
-		line-height: var(--leading-snug);
-		letter-spacing: var(--tracking-tight);
-		color: var(--color-text);
-		white-space: pre-line;
-	}
-
-	.case-meta {
-		min-width: 0;
-		border-block-end: 1px solid var(--color-border);
-	}
-
-	.case-meta__row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-		align-items: baseline;
-		gap: var(--gutter);
-		padding-block: 0.75rem;
-		border-block-start: 1px solid var(--color-border);
-	}
-
-	.case-meta dd {
-		min-width: 0;
-		color: var(--color-text);
-		overflow-wrap: anywhere;
-	}
-
-	.case-meta__year {
-		font-variant-numeric: tabular-nums;
-	}
-
-	.case-meta a {
-		display: inline-block;
-		padding-block: 0.125rem;
-		color: inherit;
-		text-decoration-line: underline;
-		text-decoration-color: var(--color-border-strong);
-		text-underline-offset: 0.25em;
-		transition: text-decoration-color var(--transition-fast);
-	}
-
-	.case-meta a:is(:hover, :focus-visible) {
-		text-decoration-color: currentColor;
-	}
-
-	.case-meta__tags {
-		display: flex;
-		flex-wrap: wrap;
-		list-style: none;
-	}
-
-	.case-meta__tags li:not(:last-child)::after {
-		content: ",";
-		content: "," / "";
-		margin-inline-end: 0.3em;
-	}
-
-	.case-meta__site svg {
-		display: inline-block;
-		width: 0.875em;
-		height: 0.875em;
-		margin-inline-start: 0.2em;
-		vertical-align: -0.05em;
-		transition: translate var(--transition-base);
-	}
-
-	.case-meta__site:is(:hover, :focus-visible) svg {
-		translate: 2px -2px;
-	}
-
-	.case-meta__site svg:dir(rtl) {
-		scale: -1 1;
-	}
-
-	.case-meta__site:is(:hover, :focus-visible) svg:dir(rtl) {
-		translate: -2px -2px;
-	}
-
-	/* Cover */
-	.case-cover {
-		margin-block-start: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
-	}
-
-	.case-cover__media {
-		aspect-ratio: 4 / 5;
-	}
-
-	/* Body */
-	.case-body {
-		margin-block-start: var(--section-gap);
-	}
-
-	.case-body:has(> .prose:empty) {
-		display: none;
-	}
-
-	/* Gallery */
-	.case-gallery {
-		display: grid;
-		gap: var(--spacing-2xl) var(--gutter);
-		margin-block-start: var(--section-gap);
-	}
-
-	.case-figure {
-		min-width: 0;
-	}
-
-	.case-figure__media {
-		aspect-ratio: 4 / 3;
-	}
-
-	.case-figure--half .case-figure__media {
-		aspect-ratio: 4 / 5;
-	}
-
-	.case-figure figcaption {
-		margin-block-start: 0.75rem;
-		overflow-wrap: anywhere;
-	}
-
-	.case-figure__number {
-		color: var(--color-text);
-	}
-
-	/* Next project */
-	.case-next {
-		margin-block-start: var(--section-gap);
-	}
-
-	.case-next__heading {
-		padding-block-start: var(--spacing-md);
-		border-block-start: 1px solid var(--color-border);
-	}
-
-	.case-next__link {
-		display: block;
-		font-size: var(--font-size-4xl);
-		font-weight: var(--font-weight-display);
-		line-height: var(--leading-tight);
-		letter-spacing: var(--tracking-display);
-		color: var(--color-text);
-		text-decoration-line: none;
-		overflow-wrap: anywhere;
-	}
-
-	.case-next__title {
-		text-decoration-thickness: max(1px, 0.03em);
-		text-underline-offset: 0.12em;
-	}
-
-	.case-next__body {
-		margin-block-start: var(--spacing-sm);
-	}
-
-	.case-next__link svg {
-		display: inline-block;
-		width: 0.6em;
-		height: 0.6em;
-		margin-inline-start: 0.12em;
-		vertical-align: 0.02em;
-		transition: translate var(--transition-base);
-	}
-
-	.case-next__body:is(:hover, :has(a:focus-visible)) .case-next__title {
-		text-decoration-line: underline;
-	}
-
-	.case-next__body:is(:hover, :has(a:focus-visible)) .case-next__link svg {
-		translate: 0.08em 0;
-	}
-
-	.case-next__link svg:dir(rtl) {
-		scale: -1 1;
-	}
-
-	.case-next__body:is(:hover, :has(a:focus-visible)) .case-next__link svg:dir(rtl) {
-		translate: -0.08em 0;
-	}
-
-	/* Padding rather than margin, so the gap above the image is part of the link */
-	.case-next__media {
-		display: block;
-		padding-block-start: var(--spacing-xl);
-	}
-
-	.case-next__image {
-		aspect-ratio: 16 / 9;
-	}
-
-	@media (min-width: 768px) {
-		.case-cover__media {
-			aspect-ratio: 16 / 9;
-		}
-
-		.case-gallery {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			row-gap: var(--spacing-3xl);
-		}
-
-		.case-figure {
-			grid-column: 1 / -1;
-		}
-
-		.case-figure--half {
-			grid-column: auto;
-		}
-
-		.case-figure__media {
-			aspect-ratio: 16 / 9;
-		}
-
-		.case-next__image {
-			aspect-ratio: 21 / 9;
-		}
-	}
-
-	@media (min-width: 1024px) {
-		.case-intro {
-			grid-template-columns: repeat(12, minmax(0, 1fr));
-			align-items: start;
-		}
-
-		.case-lead {
-			grid-column: 1 / span 7;
-		}
-
-		.case-meta {
-			grid-column: 9 / span 4;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.case-meta__site svg,
-		.case-next__link svg {
-			transition: none;
-		}
-	}
+	.case-story :global(h2:not(:first-child)) { padding-block-start: 1rem; border-block-start: 1px solid var(--color-border); margin-block-start: 1.8rem; }
+	.case-story :global(h2) { font-size: clamp(1.45rem, 2.4vw, 1.95rem); }
 </style>

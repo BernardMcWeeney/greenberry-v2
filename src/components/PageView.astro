@@ -2,21 +2,23 @@
 import { getEditMeta } from "emdash";
 import type { ContentEntry } from "emdash";
 import { PortableText } from "emdash/ui";
+import type { LegacyPageFields } from "../utils/legacy-content";
 import type { Page } from "../../emdash-env";
 import PageBlocks from "./PageBlocks.astro";
 import { startsWithHeading } from "../utils/page";
 
 interface Props {
 	/** Without an entry, the page shows `title` and a placeholder. */
-	page?: ContentEntry<Page> | null;
+	page?: ContentEntry<Omit<Page, "layout"> & LegacyPageFields> | null;
 	title?: string;
 	intro?: string;
 	kicker?: string;
 	showEmpty?: boolean;
+	useLayout?: boolean;
 }
 
-const { page, title = page?.data.title, intro = page?.data.description, kicker, showEmpty = true } = Astro.props;
-const layout = page?.data.layout ?? [];
+const { page, title = page?.data.title, intro = page?.data.description, kicker, showEmpty = true, useLayout = true } = Astro.props;
+const layout = useLayout ? page?.data.layout ?? [] : [];
 const content = page?.data.content;
 // In edit mode an empty body carries edit metadata; render it so the
 // inline editor has somewhere to start.

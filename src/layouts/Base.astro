@@ -3,8 +3,13 @@ import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { Font } from "astro:assets";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../utils/site";
+import { getSiteTagline, ORGANIZATION_ID, servicePath, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "../utils/site";
+import SiteHeader from "../components/SiteHeader.astro";
+import { legalPageLinks } from "../utils/legal-pages";
+import { suiteLinks } from "../utils/offerings";
+import { getServices } from "../utils/services";
 import { getSocialLinks } from "../utils/social";
+import "../styles/tailwind.css";
 import "../styles/tokens.css";
 import "../styles/prose.css";
 import "../styles/theme.css";
@@ -18,6 +23,7 @@ interface Props {
 	robots?: string | null;
 	type?: "website" | "article";
 	agencySchema?: boolean;
+	hideFooterCta?: boolean;
 	structuredData?: Record<string, unknown>;
 	content?: { collection: string; id: string; slug?: string | null };
 }
@@ -31,26 +37,29 @@ const {
 	robots,
 	type = "website",
 	agencySchema,
+	hideFooterCta,
 	structuredData,
 	content,
 } = Astro.props;
-const [settingsResult, menuResult, footerMenuResult, portalMenuResult] = await Promise.all([
+const [settingsResult, footerMenuResult, portalMenuResult, services] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
-	getMenuWithCacheHint("primary"),
 	getMenuWithCacheHint("footer"),
 	getMenuWithCacheHint("client_portal"),
+	getServices(),
 ]);
 const settings = settingsResult.data;
-const menu = menuResult.data;
 const footerMenu = footerMenuResult.data;
 if (Astro.cache?.enabled) {
 	Astro.cache.set(settingsResult.cacheHint);
-	Astro.cache.set(menuResult.cacheHint);
 	Astro.cache.set(footerMenuResult.cacheHint);
 	Astro.cache.set(portalMenuResult.cacheHint);
+	Astro.cache.set(services.cacheHint ?? { tags: ["services"] });
 }
 
-const siteTitle = settings?.title || SITE_NAME;
+const configuredTitle = settings?.title?.trim();
+const siteTitle = !configuredTitle || configuredTitle.toLowerCase() === "greenberry" ? SITE_NAME : configuredTitle;
+const tagline = getSiteTagline(settings?.tagline);
+const siteDescription = tagline === SITE_TAGLINE ? SITE_DESCRIPTION : tagline;
 const separator = settings?.seo?.titleSeparator?.trim() || "—";
 const fullTitle = !title
 	? siteTitle
@@ -71,17 +80,23 @@ const pageCtx = createPublicPageContext({
 	pageType: type,
 	title: fullTitle,
 	pageTitle: pageTitle ?? title ?? siteTitle,
-	description: description || settings?.tagline || SITE_DESCRIPTION,
+	description: description || siteDescription,
 	canonical: canonicalUrl,
 	image: socialImage,
 	content,
 	seo: { ogImage: socialImage, robots },
 	siteName: siteTitle,
+	siteUrl: SITE_URL,
 });
 
 const isLoggedIn = Boolean(Astro.locals.user);
+const serviceLinks = services.entries.map(({ id, data }) => ({ title: data.title, href: servicePath(id) }));
 
-const menuItems = (menu?.items ?? []).filter((item) => item.label.trim());
+const footerColumns = [
+	{ heading: "Explore", links: [{ title: "About", href: "/about" }, { title: "Our Work", href: "/portfolio" }, { title: "Plans & Pricing", href: "/plans" }, { title: "Contact", href: "/contact" }] },
+	{ heading: "Suites", links: suiteLinks },
+	{ heading: "Services", links: serviceLinks.length ? serviceLinks : [{ title: "All services", href: "/services" }] },
+];
 
 const TRAILING_SLASHES = /\/+$/;
 const currentPath = Astro.url.pathname.replace(TRAILING_SLASHES, "") || "/";
@@ -102,14 +117,14 @@ function isCurrent(url: string): boolean {
 }
 
 const socialLinks = getSocialLinks(settings?.social);
-const portalLink = portalMenuResult.data?.items.find((item) => item.label.trim());
+const portalUrl = portalMenuResult.data?.items.find((item) => item.label.trim())?.url || "https://billing.stripe.com/p/login/14k3eLfKQ9Bi4ladQQ";
 const agency = agencySchema ? {
 	"@context": "https://schema.org",
 	"@type": "Organization",
-	"@id": `${SITE_URL}/#greenberry`,
+	"@id": ORGANIZATION_ID,
 	name: siteTitle,
 	url: SITE_URL,
-	description: settings?.tagline || SITE_DESCRIPTION,
+	description: siteDescription,
 	image: socialImage,
 	logo: new URL(siteLogo?.url || "/images/greenberry-mark.png", SITE_URL).href,
 	email: "office@greenberry.ie",
@@ -145,13 +160,12 @@ function letterCount(text: string): number {
 	return Math.round(count * 100) / 100;
 }
 
-const tagline = settings?.tagline?.trim();
 // The footer menu is the call to action: its name is the heading and its
 // items are the links. It isn't repeated on the pages it links to.
-const ctaHeading = footerMenu?.label.trim();
-const ctaLinks = (footerMenu?.items ?? []).filter((item) => item.label.trim());
+const ctaHeading = footerMenu?.label.trim() || "Let’s talk about your website.";
+const ctaLinks = footerMenu ? footerMenu.items.filter((item) => item.label.trim()) : [{ label: "Start Now", url: "/contact", target: undefined }];
 const showCta =
-	ctaLinks.length > 0 && !ctaLinks.some((item) => isCurrent(item.url));
+	!hideFooterCta && ctaLinks.length > 0 && !ctaLinks.some((item) => isCurrent(item.url));
 const wordmarkChars = letterCount(siteTitle);
 const year = new Date().getFullYear();
 ---
@@ -189,64 +203,7 @@ const year = new Date().getFullYear();
 	<body>
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#main" class="skip-link">Skip to content</a>
-		<header class="site-header">
-			<div class="frame">
-				<div
-					class:list={["site-header__bar", siteLogo && "site-header__bar--logo"]}
-				>
-					<a
-						href="/"
-						class="site-brand"
-						aria-current={currentPath === "/" ? "page" : undefined}
-					>
-						{
-							siteLogo ? (
-								<img
-									src={siteLogo.url}
-									alt={siteLogo.alt || siteTitle}
-									width={siteLogo.width}
-									height={siteLogo.height}
-									class="site-brand__logo"
-								/>
-							) : (
-								siteTitle
-							)
-						}
-					</a>
-					{
-						(menuItems.length > 0 || isLoggedIn) && (
-							<nav class="site-nav" aria-label="Main">
-								<ul>
-									{menuItems.map((item) => (
-										<li>
-											<a
-												href={item.url}
-												target={item.target}
-												rel={
-													item.target === "_blank"
-														? "noopener noreferrer"
-														: undefined
-												}
-												aria-current={isCurrent(item.url) ? "page" : undefined}
-											>
-												{item.label}
-											</a>
-										</li>
-									))}
-									{isLoggedIn && (
-										<li>
-											<a href="/_emdash/admin" class="site-nav__admin">
-												Admin
-											</a>
-										</li>
-									)}
-								</ul>
-							</nav>
-						)
-					}
-				</div>
-			</div>
-		</header>
+		<SiteHeader {siteTitle} logo={siteLogo} {portalUrl} {isLoggedIn} {serviceLinks} />
 
 		<main id="main" tabindex="-1">
 			<slot />
@@ -291,34 +248,18 @@ const year = new Date().getFullYear();
 					)
 				}
 				<div class="site-footer__grid">
-					{tagline && <p class="site-footer__tagline">{tagline}</p>}
+					<div class="site-footer__tagline">
+						<a class="greenberry-brand" href="/"><span class="greenberry-brand__mark" aria-hidden="true"></span><span>{siteTitle}</span></a>
+						<p>{tagline}</p>
+						<a href="mailto:office@greenberry.ie">office@greenberry.ie</a>
+					</div>
 					<div class="site-footer__cols">
-						{
-							menuItems.length > 0 && (
-								<nav class="site-footer__col" aria-labelledby="footer-index">
-									<h2 id="footer-index" class="label">
-										Explore
-									</h2>
-									<ul class="site-footer__links">
-										{menuItems.map((item) => (
-											<li>
-												<a
-													href={item.url}
-													target={item.target}
-													rel={
-														item.target === "_blank"
-															? "noopener noreferrer"
-															: undefined
-													}
-												>
-													{item.label}
-												</a>
-											</li>
-										))}
-									</ul>
-								</nav>
-							)
-						}
+						{footerColumns.map(({ heading, links }) => (
+							<nav class="site-footer__col" aria-label={`${heading} links`}>
+								<h2 class="label">{heading}</h2>
+								<ul class="site-footer__links">{links.map(({ title, href }) => <li><a href={href}>{title}</a></li>)}</ul>
+							</nav>
+						))}
 						{
 							socialLinks.length > 0 && (
 								<div class="site-footer__col">
@@ -369,10 +310,10 @@ const year = new Date().getFullYear();
 				</div>
 				<div class="site-footer__bottom label">
 					<p>© {year} {siteTitle}</p>
-					<nav class="site-footer__legal" aria-label="Legal and client links">
-						{portalLink && <a href={portalLink.url}>{portalLink.label}</a>}
-						<a href="/privacy">Privacy</a>
-						<a href="/terms">Terms</a>
+					<nav class="site-footer__legal" aria-label="Legal links">
+						{legalPageLinks.map(({ href, title }) => (
+							<a href={href} aria-current={currentPath === href ? "page" : undefined}>{title}</a>
+						))}
 					</nav>
 				</div>
 			</div>
@@ -771,73 +712,6 @@ const year = new Date().getFullYear();
 		</style>
 
 		<style>
-			/* Header */
-			.site-header__bar {
-				display: flex;
-				flex-wrap: wrap;
-				align-items: baseline;
-				justify-content: space-between;
-				gap: var(--spacing-sm) var(--spacing-xl);
-				padding-block: 1.25rem;
-				border-block-end: 1px solid var(--color-border);
-			}
-
-			.site-header__bar--logo {
-				align-items: center;
-			}
-
-			.site-brand {
-				min-width: 0;
-				font-family: var(--font-heading);
-				font-size: var(--font-size-lg);
-				font-weight: var(--font-weight-wordmark);
-				line-height: var(--leading-snug);
-				letter-spacing: var(--tracking-tight);
-				color: var(--color-text);
-				text-decoration: none;
-				overflow-wrap: anywhere;
-			}
-
-			.site-brand__logo {
-				width: auto;
-				height: 2rem;
-				max-width: 11rem;
-				object-fit: contain;
-			}
-
-			.site-nav ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: var(--spacing-xs) clamp(1rem, 3vw, 3rem);
-				list-style: none;
-			}
-
-			.site-nav a {
-				display: inline-block;
-				padding-block: 0.25rem;
-				overflow-wrap: anywhere;
-				font-size: 0.9375rem;
-				font-weight: 500;
-				color: var(--color-text);
-				text-decoration: none;
-				text-decoration-thickness: 1px;
-				text-underline-offset: 0.35em;
-			}
-
-			.site-nav a:is(:hover, :focus-visible) {
-				text-decoration-line: underline;
-				text-decoration-color: var(--color-border-strong);
-			}
-
-			.site-nav a[aria-current="page"] {
-				text-decoration-line: underline;
-				text-decoration-color: currentColor;
-			}
-
-			.site-nav .site-nav__admin {
-				color: var(--color-muted);
-			}
-
 			/* Footer. Clipped so an unusually wide wordmark can't widen the page. */
 			.site-footer {
 				margin-block-start: var(--section-gap);
@@ -847,7 +721,6 @@ const year = new Date().getFullYear();
 			.site-footer__cta {
 				display: flex;
 				flex-wrap: wrap;
-				align-items: baseline;
 				justify-content: space-between;
 				gap: var(--spacing-md) var(--spacing-xl);
 				padding-block: var(--spacing-xl) clamp(3rem, 1.5rem + 4vw, 6rem);
@@ -873,31 +746,15 @@ const year = new Date().getFullYear();
 
 			.site-footer__grid {
 				display: grid;
-				grid-template-columns: repeat(12, minmax(0, 1fr));
-				gap: var(--spacing-2xl) var(--gutter);
 				padding-block: var(--spacing-xl) clamp(3rem, 1.5rem + 4vw, 6rem);
 				border-block-start: 1px solid var(--color-border);
 			}
 
 			.site-footer__tagline {
-				grid-column: 1 / 6;
 				max-width: 32ch;
 				font-size: var(--font-size-md);
 				line-height: var(--leading-snug);
 				color: var(--color-muted);
-			}
-
-			/* Each column is two grid columns wide, packed against the end */
-			.site-footer__cols {
-				grid-column: 7 / -1;
-				display: flex;
-				justify-content: flex-end;
-				gap: var(--spacing-2xl) var(--gutter);
-			}
-
-			.site-footer__col {
-				flex: 0 0 calc((100% - 2 * var(--gutter)) / 3);
-				min-width: 0;
 			}
 
 			.site-footer__links {
@@ -998,37 +855,11 @@ const year = new Date().getFullYear();
 			}
 
 			@media (forced-colors: active) {
-				.site-nav a[aria-current="page"],
 				.theme-btn.active {
 					text-decoration-thickness: 2px;
 				}
 			}
 
-			@media (max-width: 1023px) {
-				.site-footer__grid {
-					grid-template-columns: repeat(2, minmax(0, 1fr));
-				}
-
-				.site-footer__tagline,
-				.site-footer__cols {
-					grid-column: 1 / -1;
-				}
-
-				.site-footer__cols {
-					display: grid;
-					grid-template-columns: subgrid;
-				}
-
-				.site-footer__col:nth-child(3) {
-					grid-column: 1 / -1;
-				}
-			}
-
-			@media (max-width: 359px) {
-				.site-footer__grid {
-					grid-template-columns: minmax(0, 1fr);
-				}
-			}
 		</style>
 	</body>
 </html>

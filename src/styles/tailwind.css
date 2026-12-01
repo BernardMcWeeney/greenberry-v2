@@ -1,0 +1,22 @@
+@layer theme, astro.images, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("../");
+
+/* The site already shares a reset with its EmDash templates. */
+@theme inline {
+	--color-paper: var(--color-bg);
+	--color-panel: var(--color-surface);
+	--color-wash: var(--color-fill);
+	--color-ink: var(--color-text);
+	--color-secondary: var(--color-text-secondary);
+	--color-subtle: var(--color-muted);
+	--color-hairline: var(--color-border);
+	--color-hairline-strong: var(--color-border-strong);
+	--color-leaf: var(--color-brand);
+	--color-on-leaf: var(--color-on-brand);
+	--color-accent: var(--greenberry-accent);
+	--color-deep: var(--greenberry-deep);
+	--radius-panel: var(--radius);
+	--spacing-section: var(--section-gap);
+	--spacing-heading: var(--page-head-space);
+}

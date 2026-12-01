@@ -1,5 +1,6 @@
 ---
-import { ENQUIRY_MESSAGES, ENQUIRY_PATH, ENQUIRY_SERVICES, enquiryMessage } from "../utils/enquiry";
+import { enquiryPlan } from "../utils/pricing";
+import { ENQUIRY_MESSAGES, ENQUIRY_PATH, enquiryMessage, getEnquiryOptions } from "../utils/enquiry";
 
 interface Props {
 	heading?: string | null;
@@ -7,11 +8,15 @@ interface Props {
 }
 
 const { heading, intro } = Astro.props;
+const { options, cacheHint } = await getEnquiryOptions();
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint ?? { tags: ["services"] });
 const selectedService = Astro.url.searchParams.get("service") ?? Astro.url.searchParams.get("suite")?.replace(/-websites$/, "");
+const plan = enquiryPlan(selectedService, Astro.url.searchParams.get("plan"));
+const initialMessage = plan ? `I’m interested in the ${plan} plan.\n\n` : "";
 const status = enquiryMessage(Astro.url.searchParams.get("enquiry"));
 ---
 
-<section class="enquiry" id="enquiry" aria-labelledby="enquiry-title">
+<section class="enquiry bg-panel" id="enquiry" aria-labelledby="enquiry-title">
 	<h2 id="enquiry-title">{heading || "Request a website quote"}</h2>
 	{intro && <p class="enquiry__intro">{intro}</p>}
 	<form data-enquiry-form method="post" action={ENQUIRY_PATH}>
@@ -25,19 +30,19 @@ const status = enquiryMessage(Astro.url.searchParams.get("enquiry"));
 			What do you need?
 			<select name="service" required>
 				<option value="">Choose an option</option>
-				{Object.entries(ENQUIRY_SERVICES).map(([key, label]) => (
+				{[...options].map(([key, label]) => (
 					<option value={key} selected={key === selectedService}>{label}</option>
 				))}
 			</select>
 		</label>
 		<label>
 			Tell us about your project
-			<textarea name="message" rows="4" minlength="10" maxlength="2500" required></textarea>
+			<textarea name="message" rows="4" minlength="10" maxlength="2500" required>{initialMessage}</textarea>
 		</label>
 		<div hidden>
 			<label>Company website <input name="company_website" tabindex="-1" autocomplete="off" /></label>
 		</div>
-		<button class="agency-button" type="submit">Send my enquiry <span aria-hidden="true">→</span></button>
+		<button class="agency-button agency-button--accent" type="submit">Send my enquiry <span aria-hidden="true">→</span></button>
 		<p class="enquiry__status" role="status" data-fallback={ENQUIRY_MESSAGES.unavailable}>{status ?? ""}</p>
 		<p class="enquiry__privacy">We’ll use your details to reply to your enquiry. <a href="/privacy">Privacy policy</a></p>
 	</form>
@@ -101,13 +106,14 @@ const status = enquiryMessage(Astro.url.searchParams.get("enquiry"));
 		background: var(--color-bg);
 		color: var(--color-text);
 		font: inherit;
+		font-size: 1rem;
 		font-weight: 400;
 	}
 	.enquiry textarea { resize: vertical; }
 	.enquiry button { justify-self: start; cursor: pointer; }
 	.enquiry button:disabled { cursor: wait; opacity: .7; }
 	.enquiry__status:empty { position: absolute; }
-	.enquiry__status { color: var(--color-brand); font-weight: 600; }
+	.enquiry__status { color: var(--color-text); font-weight: 600; }
 	.enquiry__privacy { color: var(--color-muted); font-size: .85rem; }
 	@media (min-width: 520px) {
 		.enquiry__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

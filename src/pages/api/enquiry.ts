@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { ENQUIRY_MESSAGES, ENQUIRY_SERVICES, type EnquiryStatus } from "../../utils/enquiry";
+import { ENQUIRY_MESSAGES, getEnquiryOptions, type EnquiryStatus } from "../../utils/enquiry";
 
 const maxBodyBytes = 32_768;
 const emailPattern = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
@@ -52,15 +52,14 @@ export const POST: APIRoute = async ({ request, url }) => {
 		const phone = form.get("phone")?.trim() ?? "";
 		const requested = form.get("service") ?? "";
 		const message = form.get("message")?.trim() ?? "";
-		const service = Object.hasOwn(ENQUIRY_SERVICES, requested)
-			? ENQUIRY_SERVICES[requested as keyof typeof ENQUIRY_SERVICES]
-			: undefined;
-
 		if (!name || name.length > 100 || email.length > 254 || !emailPattern.test(email) ||
-			organisation.length > 120 || phone.length > 40 || !service ||
+			organisation.length > 120 || phone.length > 40 || !requested ||
 			message.length < 10 || message.length > 2500) {
 			return reply("invalid", 400);
 		}
+		const { options, error } = await getEnquiryOptions();
+		const service = options.get(requested);
+		if (!service) return error ? reply("unavailable", 503) : reply("invalid", 400);
 
 		const key = request.headers.get("CF-Connecting-IP") || "anonymous";
 		const { success } = await env.ENQUIRY_LIMIT.limit({ key });

@@ -1,4 +1,4 @@
-import type { PageLayoutBlock } from "../../emdash-env";
+import type { PageLayoutBlock } from "./legacy-content";
 
 type Layout = readonly PageLayoutBlock[] | null | undefined;
 

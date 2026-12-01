@@ -1,0 +1,63 @@
+---
+import { getEmDashEntry, getSeoMeta } from "emdash";
+import Base from "../layouts/Base.astro";
+import ArtworkImage from "../components/ArtworkImage.astro";
+import ExtraContent from "../components/ExtraContent.astro";
+import SalesHero from "../components/SalesHero.astro";
+import SiteIcon from "../components/SiteIcon.astro";
+import { meathImage } from "../utils/offerings";
+import { ORGANIZATION_ID, PORTFOLIO_PATH, SITE_PROMISE, SITE_URL } from "../utils/site";
+
+const { entry, error, cacheHint } = await getEmDashEntry("pages", "about");
+if (error) return new Response("Could not load the About page", { status: 500 });
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint ?? { tags: ["pages"] });
+const defaultTitle = "A web team that stays after launch.";
+const defaultIntro = "Greenberry builds and manages websites from Co. Meath for organisations across Ireland. You can talk to the same team about the first design, a fix or the next thing your website needs.";
+const title = entry?.data.title && entry.data.title !== "About Greenberry" ? entry.data.title : defaultTitle;
+const intro = entry?.data.description && !entry.data.description.startsWith("Meet Greenberry, an independent web design") ? entry.data.description : defaultIntro;
+const seoTitle = "About Our Irish Web Design Agency";
+const socialImage = new URL(meathImage.src, SITE_URL).href;
+const seo = entry ? getSeoMeta(entry, { siteUrl: SITE_URL, path: "/about", defaultTitle: seoTitle, defaultDescription: intro, defaultOgImage: socialImage }) : undefined;
+const steps = [
+	{ title: "Agree what the site needs to do", text: "We start with what people come to your site for and what your team needs to keep up to date. Then we agree the scope and the cost." },
+	{ title: "Build it around real visitors", text: "We design the pages, move agreed content and test everyday tasks such as finding opening hours, enrolling or sending an enquiry." },
+	{ title: "Keep it looked after", text: "After launch, we manage hosting, backups and software updates. Your team can publish changes or ask us for help." },
+];
+---
+
+<Base title={seo?.title ?? seoTitle} pageTitle={seo?.ogTitle} description={seo?.description ?? intro} image={seo?.ogImage ?? socialImage} canonical={seo?.canonical} robots={seo?.robots} structuredData={{ "@context": "https://schema.org", "@type": "AboutPage", url: `${SITE_URL}/about`, name: title, mainEntity: { "@id": ORGANIZATION_ID } }} content={entry ? { collection: "pages", id: entry.data.id, slug: entry.id } : undefined}>
+	<SalesHero label="About Greenberry" {title} {intro} edit={entry?.edit}>
+		<div class="agency-actions">
+			<a class="agency-button" href="/contact">Talk to Greenberry <SiteIcon name="arrow" size={17} /></a>
+			<a class="agency-button agency-button--outline" href={PORTFOLIO_PATH}>See our work <SiteIcon name="external" size={17} /></a>
+		</div>
+		<figure slot="visual" class="overflow-hidden rounded-panel border border-hairline bg-panel">
+			<ArtworkImage art={meathImage} priority class="aspect-[1.62] w-full object-cover" />
+			<figcaption class="flex items-center gap-2 px-4 py-3 text-sm sm:px-5"><SiteIcon name="pin" size={17} /> Newgrange, Co. Meath</figcaption>
+		</figure>
+	</SalesHero>
+
+	<section class="frame mt-section" aria-labelledby="from-meath">
+		<div class="grid gap-6 border-y border-hairline-strong py-7 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-center md:gap-10 md:py-10">
+			<h2 class="title-section" id="from-meath">From Meath to all of Ireland.</h2>
+			<div>
+				<p class="max-w-[52ch] text-lg text-secondary">Since 2018 we’ve worked with parish offices, club committees, school staff and business owners. {SITE_PROMISE}</p>
+				<a href="/suites" class="arrow-link mt-4">See who we build for <SiteIcon name="arrow" size={17} /></a>
+			</div>
+		</div>
+	</section>
+
+	<ExtraContent content={entry?.data.content} edit={entry?.edit} />
+
+	<section class="frame mt-section grid gap-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-12" aria-labelledby="how-we-work">
+			<div><p class="agency-kicker"><span aria-hidden="true"></span>How we work</p><h2 class="title-section mt-3 max-w-[11ch]" id="how-we-work">From first call to ongoing care.</h2></div>
+			<ol class="list-none border-t border-hairline-strong">
+				{steps.map(({ title: step, text }, index) => (
+					<li class="grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-b border-hairline-strong py-5 sm:gap-5">
+						<span class="grid size-9 place-items-center rounded-full bg-accent font-mono text-sm text-deep" aria-hidden="true">{index + 1}</span>
+						<div><h3 class="text-xl sm:text-2xl">{step}</h3><p class="mt-2 max-w-[55ch] text-secondary">{text}</p></div>
+					</li>
+				))}
+			</ol>
+	</section>
+</Base>

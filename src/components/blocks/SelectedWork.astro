@@ -1,6 +1,6 @@
 ---
 import type { BlockComponentProps } from "emdash/ui";
-import type { PageLayoutPortfolioSelectedWorkBlock } from "../../../emdash-env";
+import type { PageLayoutPortfolioSelectedWorkBlock } from "../../utils/legacy-content";
 import ProjectCard from "../ProjectCard.astro";
 import { getSelectedWork } from "../../utils/selected-work";
 import { PORTFOLIO_PATH, projectPath } from "../../utils/site";
@@ -33,7 +33,7 @@ const headingId = `${encodeURIComponent(blockKey)}-heading`;
 				</li>
 			))}
 		</ul>
-	) : <p class="selected-projects__empty">No projects have been published yet.</p>}
+) : <p class="selected-projects__empty">No projects are featured yet.</p>}
 </section>
 
 <style>
