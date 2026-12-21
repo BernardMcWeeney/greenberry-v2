@@ -1,3 +1,4 @@
+import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
@@ -11,6 +12,7 @@ export default defineConfig({
 	site: "https://greenberry.ie",
 	trailingSlash: "ignore",
 	output: "server",
+	cache: { provider: cacheCloudflare() },
 	adapter: cloudflare(),
 	image: {
 		layout: "constrained",
@@ -31,6 +33,7 @@ export default defineConfig({
 	integrations: [
 		react(),
 		emdash({
+			toolbar: "client",
 			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
 			plugins: [
