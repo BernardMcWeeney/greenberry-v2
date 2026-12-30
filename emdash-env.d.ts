@@ -90,6 +90,40 @@ export interface Testimonial {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface Pricing {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  parish_setup: number;
+  parish_launch: number;
+  parish_grow: number;
+  parish_pro: number;
+  club_setup: number;
+  club_launch: number;
+  club_grow: number;
+  club_pro: number;
+  school_setup: number;
+  school_launch: number;
+  school_grow: number;
+  school_pro: number;
+  business_setup: number;
+  business_launch: number;
+  business_grow: number;
+  business_pro: number;
+  care_onboarding: number;
+  care_basic: number;
+  care_plus: number;
+  care_pro: number;
+  email_mailbox: number;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface ServiceReferences {
   related_project: ReferencePage<Project>;
 }
@@ -101,6 +135,7 @@ declare module "emdash" {
     suites: Suite;
     services: Service;
     testimonials: Testimonial;
+    pricing: Pricing;
   }
   interface EmDashCollectionReferences {
     services: ServiceReferences;

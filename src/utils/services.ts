@@ -1,5 +1,6 @@
 import { getEmDashCollection } from "emdash";
-import { carePlans, careSetup, euros, mailboxRate, unitRateLabel } from "./pricing";
+import type { Pricing } from "../../emdash-env";
+import { carePricing, mailboxRate, priceLabel, unitRateLabel } from "./pricing";
 
 const servicePresentation = {
 	care: { icon: "care", seoTitle: "WordPress Website Care Plans in Ireland", browserPreview: true, priceNote: undefined },
@@ -17,10 +18,9 @@ export function getServicePresentation(slug: string) {
 	return Object.hasOwn(servicePresentation, slug) ? servicePresentation[slug as ExistingService] : undefined;
 }
 
-export function servicePriceLabel(slug: string) {
-	if (slug === "care") return `${euros(careSetup)} onboarding · from ${euros(carePlans[0].monthly)}/month`;
-	if (slug === "email") return unitRateLabel(mailboxRate);
-	return "Pricing by scope";
+export function servicePriceLabel(slug: string, rates?: Pricing) {
+	const unitRate = slug === "email" ? mailboxRate(rates) : undefined;
+	return unitRate ? unitRateLabel(unitRate) : priceLabel(slug === "care" ? carePricing(rates) : undefined);
 }
 
 export function getServices() {

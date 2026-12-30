@@ -1,17 +1,17 @@
-export type SuiteKey = "parish" | "club" | "school" | "business";
+import { getEmDashEntry } from "emdash";
+import type { Pricing } from "../../emdash-env";
+
+const suiteKeys = ["parish", "club", "school", "business"] as const;
+export type SuiteKey = (typeof suiteKeys)[number];
 export type Plan = { key: string; name: string; description: string; features: readonly string[] };
 export type PricedPlan = Plan & { monthly: number };
 export type UnitRate = { amount: number; unit: string };
-
-export const mailboxRate = { amount: 6, unit: "mailbox" } as const satisfies UnitRate;
-
-// The rates currently published by Greenberry on /plans and /care.
-const suiteRates = {
-	parish: { setup: 1500, monthly: [30, 40, 50] },
-	club: { setup: 1200, monthly: [30, 40, 50] },
-	school: { setup: 1000, monthly: [30, 40, 50] },
-	business: { setup: 2000, monthly: [79, 130, 230] },
-} as const satisfies Record<SuiteKey, { setup: number; monthly: readonly [number, number, number] }>;
+export type PlanPricing = {
+	setup: number;
+	setupLabel: "setup" | "onboarding";
+	from: number;
+	plans: readonly PricedPlan[];
+};
 
 export const websitePlans = [
 	{
@@ -28,36 +28,63 @@ export const websitePlans = [
 	},
 ] as const satisfies readonly [Plan, Plan, Plan];
 
-export const careSetup = 199;
-export const carePlans = [
+const carePlans = [
 	{
-		key: "care-basic", name: "Care Basic", monthly: 40, description: "For sites that change occasionally.",
+		key: "care-basic", name: "Care Basic", field: "care_basic", description: "For sites that change occasionally.",
 		features: ["Monthly WordPress security updates", "Daily backups with 30-day retention", "Uptime monitoring and 1 support ticket a month"],
 	},
 	{
-		key: "care-plus", name: "Care Plus", monthly: 50, description: "For active sites that need regular attention.",
+		key: "care-plus", name: "Care Plus", field: "care_plus", description: "For active sites that need regular attention.",
 		features: ["Fortnightly security updates", "Daily backups with 60-day retention", "Monthly health report and 3 support tickets a month"],
 	},
 	{
-		key: "care-pro", name: "Care Pro", monthly: 60, description: "For websites your organisation relies on daily.",
+		key: "care-pro", name: "Care Pro", field: "care_pro", description: "For websites your organisation relies on daily.",
 		features: ["Weekly security updates and advanced protection", "Real-time backups with 90-day retention", "Staging and unlimited support tickets"],
 	},
-] as const satisfies readonly PricedPlan[];
+] as const;
 
-const euro = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const euro = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", trailingZeroDisplay: "stripIfInteger" });
 export const euros = (amount: number) => euro.format(amount);
 export const unitRateLabel = ({ amount, unit }: UnitRate) => `${euros(amount)} per ${unit}`;
 
-export function suitePricing(key: SuiteKey) {
-	const { setup, monthly } = suiteRates[key];
+// EmDash shares the entry within the request, including both homepage grids.
+export async function getPricing() {
+	const { entry, error, cacheHint } = await getEmDashEntry("pricing", "site-prices");
+	if (error) console.error("Could not load site prices", error);
 	return {
-		setup,
-		from: monthly[0],
-		plans: websitePlans.map((plan, index) => ({ ...plan, monthly: monthly[index as 0 | 1 | 2] })),
+		rates: entry?.data,
+		cacheHint: cacheHint ?? { tags: ["pricing"] },
 	};
 }
 
+const validAmount = (value: number) => Number.isFinite(value) && value >= 0;
+
+function planPricing(setup: number, setupLabel: PlanPricing["setupLabel"], plans: PricedPlan[]): PlanPricing | undefined {
+	if (!validAmount(setup) || !plans.every((plan) => validAmount(plan.monthly))) return;
+	return { setup, setupLabel, plans, from: Math.min(...plans.map((plan) => plan.monthly)) };
+}
+
+export function suitePricing(rates: Pricing | undefined, key: SuiteKey) {
+	if (!rates) return;
+	return planPricing(rates[`${key}_setup`], "setup",
+		websitePlans.map((plan) => ({ ...plan, monthly: rates[`${key}_${plan.key}`] })));
+}
+
+export function carePricing(rates: Pricing | undefined) {
+	if (!rates) return;
+	return planPricing(rates.care_onboarding, "onboarding",
+		carePlans.map(({ field, ...plan }) => ({ ...plan, monthly: rates[field] })));
+}
+
+export function mailboxRate(rates: Pricing | undefined): UnitRate | undefined {
+	if (rates && validAmount(rates.email_mailbox)) return { amount: rates.email_mailbox, unit: "mailbox" };
+}
+
+export function priceLabel(pricing?: PlanPricing) {
+	return pricing ? `${euros(pricing.setup)} ${pricing.setupLabel} · from ${euros(pricing.from)}/month` : "Pricing by scope";
+}
+
 export function enquiryPlan(service: string | null | undefined, plan: string | null) {
-	const options = service === "care" ? carePlans : service && Object.hasOwn(suiteRates, service) ? websitePlans : [];
+	const options = service === "care" ? carePlans : suiteKeys.some((key) => key === service) ? websitePlans : [];
 	return options.find((option) => option.key === plan)?.name;
 }

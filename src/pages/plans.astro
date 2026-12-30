@@ -1,17 +1,25 @@
 ---
 import { getEmDashEntry, getSeoMeta } from "emdash";
 import Base from "../layouts/Base.astro";
+import EditorNote from "../components/EditorNote.astro";
 import ExtraContent from "../components/ExtraContent.astro";
 import SalesHero from "../components/SalesHero.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import SiteIcon from "../components/SiteIcon.astro";
 import { suites } from "../utils/offerings";
-import { euros, suitePricing, websitePlans } from "../utils/pricing";
+import { euros, getPricing, suitePricing, websitePlans } from "../utils/pricing";
 import { breadcrumbSchema, SITE_URL } from "../utils/site";
 
-const { entry, error, cacheHint } = await getEmDashEntry("pages", "plans");
+const [{ entry, error, cacheHint }, prices] = await Promise.all([
+	getEmDashEntry("pages", "plans"),
+	getPricing(),
+]);
 if (error) return new Response("Could not load the plans", { status: 500 });
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint ?? { tags: ["pages"] });
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint ?? { tags: ["pages"] });
+	Astro.cache.set(prices.cacheHint);
+}
+const pricingEditor = "/_emdash/admin/content/pricing" + (prices.rates ? `/${prices.rates.id}` : "");
 const heading = entry?.data.title && entry.data.title !== "Website Plans & Pricing" ? entry.data.title : "What a Greenberry website costs.";
 const intro = "Pay once for the design and build. Choose a monthly plan for hosting, security and ongoing care.";
 const description = entry?.data.description ?? intro;
@@ -25,11 +33,15 @@ const structuredData = breadcrumbSchema([{ name: "Home", path: "/" }, { name: "W
 		<a class="agency-button" href="/contact">Get a website quote <SiteIcon name="arrow" size={17} /></a>
 	</SalesHero>
 
-	<section class="frame mt-section" aria-labelledby="suite-pricing">
+	<EditorNote href={pricingEditor} action="Edit site prices">
+		Publish changes in Pricing to update website, Care and mailbox prices across Greenberry.
+	</EditorNote>
+	{prices.rates && <section class="frame mt-section" aria-labelledby="suite-pricing">
 		<SectionHeading id="suite-pricing" title="Prices by suite." intro="The one-time fee depends on your organisation. Each suite offers Launch, Grow and Pro monthly plans." />
 		<ul class="mt-6 grid list-none gap-3 md:grid-cols-2 md:gap-4">
 			{suites.map((suite) => {
-				const pricing = suitePricing(suite.key);
+				const pricing = suitePricing(prices.rates, suite.key);
+				if (!pricing) return null;
 				return (
 					<li class="rounded-panel border border-hairline-strong bg-panel p-4 sm:p-6">
 						<div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -44,7 +56,7 @@ const structuredData = breadcrumbSchema([{ name: "Home", path: "/" }, { name: "W
 				);
 			})}
 		</ul>
-	</section>
+	</section>}
 
 	<section class="frame mt-section" aria-labelledby="plan-comparison">
 		<SectionHeading id="plan-comparison" title="What the monthly plans cover." />

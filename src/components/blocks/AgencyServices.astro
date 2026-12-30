@@ -2,12 +2,16 @@
 import type { BlockComponentProps } from "emdash/ui";
 import { Image } from "emdash/ui";
 import type { PageLayoutAgencyServicesBlock } from "../../utils/legacy-content";
+import { suites } from "../../utils/offerings";
+import { euros, getPricing, suitePricing } from "../../utils/pricing";
 import { safeInternalLink } from "../../utils/site";
 
 type Props = BlockComponentProps<PageLayoutAgencyServicesBlock>;
 const { value, blockKey } = Astro.props;
 const headingId = `${encodeURIComponent(blockKey)}-heading`;
 const plans = safeInternalLink(value.link_url);
+const { rates, cacheHint } = await getPricing();
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 ---
 
 <section class="agency-services frame" id={blockKey === "services" ? "services" : undefined} aria-labelledby={headingId}>
@@ -21,6 +25,10 @@ const plans = safeInternalLink(value.link_url);
 	<ul class="agency-services__list">
 		{value.items.map((item) => {
 			const href = safeInternalLink(item.url);
+			const suite = suites.find(({ slug }) => href === `/suites/${slug}`);
+			const pricing = suite && suitePricing(rates, suite.key);
+			const monthly = pricing ? `${euros(pricing.from)} / month` : !suite && item.monthly;
+			const setup = pricing ? `${euros(pricing.setup)} one-time setup` : !suite && item.setup;
 			const features = item.features?.split("\n").map((feature) => feature.trim()).filter(Boolean) ?? [];
 			return (
 				<li class="agency-services__item">
@@ -34,11 +42,11 @@ const plans = safeInternalLink(value.link_url);
 							{item.image_caption && <figcaption>{item.image_caption}</figcaption>}
 						</figure>
 					)}
-					{(item.monthly || item.setup) && (
+					{(monthly || setup) && (
 						<div class="agency-services__price">
 							{item.price_label && <p class="agency-services__price-label">{item.price_label}</p>}
-							{item.monthly && <p><strong>{item.monthly}</strong></p>}
-							{item.setup && <p class="agency-services__setup">{item.setup}</p>}
+							{monthly && <p><strong>{monthly}</strong></p>}
+							{setup && <p class="agency-services__setup">{setup}</p>}
 						</div>
 					)}
 					{features.length > 0 && (

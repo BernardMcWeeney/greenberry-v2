@@ -1,8 +1,8 @@
 ---
 import { getRequestContext, type EditProxy, type MediaValue } from "emdash";
 import { Image } from "emdash/ui";
-import { suiteCards, type Artwork } from "../utils/offerings";
-import type { SuiteKey } from "../utils/pricing";
+import { suites, type Artwork } from "../utils/offerings";
+import { getPricing, priceLabel, suitePricing, type SuiteKey } from "../utils/pricing";
 import { getServicePresentation, getServices, servicePriceLabel, type ExistingService } from "../utils/services";
 import { servicePath } from "../utils/site";
 import ArtworkImage from "./ArtworkImage.astro";
@@ -26,12 +26,20 @@ interface Card {
 	price: string;
 	edit?: EditProxy;
 }
-const services = kind === "services" ? await getServices() : undefined;
-if (services && Astro.cache?.enabled) Astro.cache.set(services.cacheHint ?? { tags: ["services"] });
+const [{ rates, cacheHint }, services] = await Promise.all([
+	getPricing(),
+	kind === "services" ? getServices() : undefined,
+]);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+	if (services) Astro.cache.set(services.cacheHint ?? { tags: ["services"] });
+}
 const items: Card[] = services ? services.entries.map(({ id, data, edit }) => ({
 	href: servicePath(id), title: data.title, description: data.description, image: data.featured_image,
-	key: getServicePresentation(id)?.icon, price: servicePriceLabel(id), edit,
-})) : suiteCards;
+	key: getServicePresentation(id)?.icon, price: servicePriceLabel(id, rates), edit,
+})) : suites.map((suite) => ({
+	...suite, href: `/suites/${suite.slug}`, price: priceLabel(suitePricing(rates, suite.key)),
+}));
 const label = kind === "suites" ? "Website suites" : "Services";
 const Heading = title ? "h3" : "h2";
 const sizes = compact ? "(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 90vw" : "(min-width: 640px) 45vw, 90vw";

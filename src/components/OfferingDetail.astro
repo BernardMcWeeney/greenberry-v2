@@ -1,6 +1,6 @@
 ---
 import type { EditProxy, PortableTextBlock } from "emdash";
-import { euros, unitRateLabel, type PricedPlan, type UnitRate } from "../utils/pricing";
+import { euros, unitRateLabel, type PlanPricing, type UnitRate } from "../utils/pricing";
 import type { Feature, Question } from "../utils/offerings";
 import SalesHero from "./SalesHero.astro";
 import FeatureList from "./FeatureList.astro";
@@ -19,7 +19,7 @@ interface Props {
 	service: string;
 	benefits: readonly Feature[];
 	questions: readonly Question[];
-	pricing?: { setup: number; setupLabel: "setup" | "onboarding"; plans: readonly PricedPlan[] };
+	pricing?: PlanPricing;
 	priceNote?: string;
 	unitRate?: UnitRate;
 	content?: PortableTextBlock[] | null;
@@ -43,7 +43,7 @@ const action = kind === "suites" ? "Start a project" : unitRate ? "Set up busine
 		{kind === "suites" && <a class="agency-button agency-button--outline" href="/plans">Compare plans <SiteIcon name="arrow" size={17} /></a>}
 	</div>
 	{pricing ? (
-		<p class="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[.95rem] text-secondary"><strong class="text-ink">From {euros(pricing.plans[0].monthly)}/month</strong><span>+ {euros(pricing.setup)} one-time {pricing.setupLabel}</span></p>
+		<p class="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[.95rem] text-secondary"><strong class="text-ink">From {euros(pricing.from)}/month</strong><span>+ {euros(pricing.setup)} one-time {pricing.setupLabel}</span></p>
 	) : !unitRate && <p class="mt-4 text-[.95rem] font-semibold">Pricing by scope</p>}
 	<Fragment slot="visual"><slot name="visual" /></Fragment>
 </SalesHero>

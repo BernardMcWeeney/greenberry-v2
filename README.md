@@ -25,7 +25,8 @@ For production, pass `--url https://greenberry.ie` and supply `EMDASH_TOKEN` thr
 
 ## Edit the site
 
-- **Pages** holds titles, introductions and rich-text bodies. Edit Home for the homepage headline and intro. Edit Services, Suites and individual service pages here as well. The service entries use the slugs `care`, `email`, `seo` and `brand` and publish under `/services/`.
+- **[Pricing → Site prices](https://greenberry.ie/_emdash/admin/content/pricing)** holds all website setup fees, Launch, Grow and Pro monthly rates, Website Care fees and the price per mailbox. Open the existing entry, enter amounts in euros without the currency symbol, then select **Publish changes** and confirm. The homepage, Plans, suite and service pages and offer metadata read this entry. The lowest monthly rate supplies the “from” price. Keep the slug `site-prices`. Editors can also select **Edit site prices** on `/plans`.
+- **Pages** holds titles, introductions and rich-text bodies. Edit Home for the homepage headline and intro. Keep price amounts out of page text so prices stay in sync. **Services** contains the individual service pages with slugs `care`, `email`, `seo` and `brand` under `/services/`.
 - **Website Suites** holds the four sector pages. **Projects** holds case studies. Add screenshots at the end of Body as individual images or a Gallery block to group them with the cover in the project gallery. Turn on **Feature on home page** and publish the change to show the project on the homepage. The section shows up to 12 featured projects, newest first.
 - **Testimonials** uses Project title in the admin list and Client name for public attribution. Set the Case study slug to link the quote to a project, then publish to show it in the homepage slider and on the matching project page.
 - **Menus** controls the footer call to action and the client portal URL. The header links are defined in the site so they match its main routes.
@@ -34,7 +35,7 @@ For production, pass `--url https://greenberry.ie` and supply `EMDASH_TOKEN` thr
 
 The seed provisions new installations. Existing databases retain their saved layouts and project fields. The homepage can still read older testimonial blocks until a Testimonials collection is added through EmDash. Before removing older project fields, move the gallery images and captions into Body. The current schema is in `seed/seed.json`. Older Testimonials collections can add `client_name` and `project_slug` as optional String fields and `client_logo` as an optional Image field. Copy each existing testimonial title into `client_name` before changing the title to the project's name. The original client logos and case study links are available through the bundled defaults.
 
-Update website, Care and mailbox rates in `src/utils/pricing.ts`. The public pricing and offer schema share those rates. Tailwind tokens for the public site are in `src/styles/tailwind.css` and `src/styles/theme.css`.
+Tailwind tokens for the public site are in `src/styles/tailwind.css` and `src/styles/theme.css`.
 
 ## Search and AI discovery
 

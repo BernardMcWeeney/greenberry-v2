@@ -29,7 +29,7 @@ const publicRoutes = new Set([
   "/work", "/work/[slug]",
 ]);
 const contentTags = [
-  "pages", "projects", "services",
+  "pages", "pricing", "projects", "services",
   "suites", "testimonials", "emdash:settings",
   "emdash:menu:client_portal", "emdash:menu:footer", "emdash:menu:primary",
   "emdash:taxonomy:tag",

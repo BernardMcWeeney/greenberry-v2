@@ -1,4 +1,4 @@
-import { euros, suitePricing, type SuiteKey } from "./pricing";
+import type { SuiteKey } from "./pricing";
 
 export interface Artwork {
 	src: string;
@@ -108,8 +108,3 @@ export const suites = [
 ] as const satisfies readonly (Offering & { key: SuiteKey })[];
 
 export const suiteLinks = suites.map(({ slug, title }) => ({ href: `/suites/${slug}`, title }));
-
-export const suiteCards = suites.map((suite) => {
-	const pricing = suitePricing(suite.key);
-	return { ...suite, href: `/suites/${suite.slug}`, price: `${euros(pricing.setup)} setup · from ${euros(pricing.from)}/month` };
-});

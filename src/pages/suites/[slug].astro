@@ -5,15 +5,16 @@ import BrowserPreview from "../../components/BrowserPreview.astro";
 import OfferingDetail from "../../components/OfferingDetail.astro";
 import PageView from "../../components/PageView.astro";
 import { businessMobile, suites } from "../../utils/offerings";
-import { suitePricing } from "../../utils/pricing";
+import { getPricing, suitePricing } from "../../utils/pricing";
 import { breadcrumbSchema, offeringSchema, projectPath, SITE_URL } from "../../utils/site";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug || slug.includes(".")) return Astro.rewrite("/404");
 const offering = suites.find((item) => item.slug === slug);
-const [suiteResult, caseResult] = await Promise.all([
+const [suiteResult, caseResult, prices] = await Promise.all([
 	getEmDashEntry("suites", slug),
 	offering ? getEmDashEntry("projects", offering.project) : undefined,
+	offering ? getPricing() : undefined,
 ]);
 if (suiteResult.error) return new Response("Could not load this website suite", { status: 500 });
 const suite = suiteResult.entry;
@@ -21,6 +22,7 @@ if (!suite && !offering) return Astro.rewrite("/404");
 if (Astro.cache?.enabled) {
 	Astro.cache.set(suiteResult.cacheHint ?? { tags: ["suites"] });
 	if (caseResult) Astro.cache.set(caseResult.cacheHint ?? { tags: ["projects"] });
+	if (prices) Astro.cache.set(prices.cacheHint);
 }
 
 const path = `/suites/${encodeURIComponent(slug)}`;
@@ -30,7 +32,7 @@ const intro = suite?.data.description ?? offering?.intro ?? "Managed website des
 const seoTitle = offering?.seoTitle ?? title;
 const socialImage = offering ? new URL(offering.art.src, SITE_URL).href : undefined;
 const seo = suite ? getSeoMeta(suite, { siteUrl: SITE_URL, path, defaultTitle: seoTitle, defaultDescription: intro, defaultOgImage: socialImage }) : undefined;
-const pricing = offering ? { ...suitePricing(offering.key), setupLabel: "setup" as const } : undefined;
+const pricing = offering ? suitePricing(prices?.rates, offering.key) : undefined;
 const structuredData = offering && pricing
 	? offeringSchema({ name: seoTitle, label: offering.title, description: intro, path, directory: "suites", pricing })
 	: breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Website Suites", path: "/suites" }, { name: title, path }]);
@@ -46,7 +48,7 @@ const structuredData = offering && pricing
 	{structuredData}
 	content={suite ? { collection: "suites", id: suite.data.id, slug: suite.id } : undefined}
 >
-	{offering && pricing ? (
+	{offering ? (
 		<OfferingDetail kind="suites" {title} label={offering.title} {intro} service={offering.key} benefits={offering.benefits} questions={offering.questions} {pricing} content={suite?.data.content} edit={suite?.edit}>
 			<BrowserPreview slot="visual" art={offering.art} mobile={offering.key === "business" ? businessMobile : undefined} domain={offering.domain} label={offering.client} href={caseResult?.entry ? projectPath(caseResult.entry.id) : undefined} priority />
 		</OfferingDetail>

@@ -316,6 +316,217 @@
 					}
 				}
 			]
+		},
+		{
+			"slug": "pricing",
+			"label": "Pricing",
+			"labelSingular": "Price list",
+			"description": "Edit Site prices and publish once to update the website suites, Website Care and business email across Greenberry. Enter amounts in euros.",
+			"icon": "tag",
+			"sortOrder": 6,
+			"routable": false,
+			"urlPattern": "/plans",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "parish_setup",
+					"label": "Parishes · One-time setup (€)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "parish_launch",
+					"label": "Parishes · Launch (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "parish_grow",
+					"label": "Parishes · Grow (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "parish_pro",
+					"label": "Parishes · Pro (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "club_setup",
+					"label": "GAA clubs · One-time setup (€)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "club_launch",
+					"label": "GAA clubs · Launch (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "club_grow",
+					"label": "GAA clubs · Grow (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "club_pro",
+					"label": "GAA clubs · Pro (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "school_setup",
+					"label": "Schools · One-time setup (€)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "school_launch",
+					"label": "Schools · Launch (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "school_grow",
+					"label": "Schools · Grow (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "school_pro",
+					"label": "Schools · Pro (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "business_setup",
+					"label": "Businesses · One-time setup (€)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "business_launch",
+					"label": "Businesses · Launch (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "business_grow",
+					"label": "Businesses · Grow (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "business_pro",
+					"label": "Businesses · Pro (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "care_onboarding",
+					"label": "Website Care · One-time onboarding (€)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "care_basic",
+					"label": "Care Basic (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "care_plus",
+					"label": "Care Plus (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "care_pro",
+					"label": "Care Pro (€/month)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "email_mailbox",
+					"label": "Business email (€ per mailbox)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0
+					}
+				}
+			]
 		}
 	],
 	"taxonomies": [
@@ -3945,7 +4156,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Care Basic is €40 per month, Care Plus is €50, and Care Pro is €60. Each plan has a €199 onboarding fee for the initial audit and setup."
+									"text": "Choose Care Basic, Care Plus or Care Pro depending on how much support you need. The one-time onboarding fee covers the initial audit and setup."
 								}
 							]
 						},
@@ -4139,6 +4350,37 @@
 						}
 					],
 					"related_project": "$ref:boa-dress-hire"
+				}
+			}
+		],
+		"pricing": [
+			{
+				"id": "site-prices",
+				"slug": "site-prices",
+				"status": "published",
+				"data": {
+					"title": "Site prices",
+					"parish_setup": 1500,
+					"parish_launch": 40,
+					"parish_grow": 50,
+					"parish_pro": 60,
+					"club_setup": 1250,
+					"club_launch": 40,
+					"club_grow": 50,
+					"club_pro": 60,
+					"school_setup": 1250,
+					"school_launch": 40,
+					"school_grow": 50,
+					"school_pro": 60,
+					"business_setup": 2500,
+					"business_launch": 79,
+					"business_grow": 130,
+					"business_pro": 230,
+					"care_onboarding": 199,
+					"care_basic": 40,
+					"care_plus": 50,
+					"care_pro": 60,
+					"email_mailbox": 6
 				}
 			}
 		]
