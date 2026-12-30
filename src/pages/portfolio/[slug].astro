@@ -86,7 +86,7 @@ const structuredData = {
 					{tags.map((tag) => <li><a class="inline-flex rounded-full border border-hairline px-3 py-1 text-sm no-underline hover:border-leaf" href={`${PORTFOLIO_PATH}?tag=${encodeURIComponent(tag.slug)}`}>{tag.label}</a></li>)}
 				</ul>
 			)}
-			{website && <a class="agency-button agency-button--outline mt-4" href={website} {...project.edit.url}>Visit the website <SiteIcon name="external" size={17} /></a>}
+			{website && <a class="agency-button agency-button--outline mt-4" href={website}>Visit the website <SiteIcon name="external" size={17} /></a>}
 			{projectPictures.length > 0 && <ProjectGallery slot="visual" pictures={projectPictures} project={title} {domain} edit={project.edit} />}
 		</SalesHero>
 
@@ -104,7 +104,7 @@ const structuredData = {
 			</div>
 		)}
 		{editing && gallery.length > 0 && (
-			<div class="frame mt-section grid gap-5 md:grid-cols-2" {...project.edit.gallery}>
+			<div class="frame mt-section grid gap-5 md:grid-cols-2">
 				{gallery.map((item) => <figure><Image image={item.image} />{item.caption && <figcaption>{item.caption}</figcaption>}</figure>)}
 			</div>
 		)}

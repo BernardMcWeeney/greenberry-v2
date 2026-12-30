@@ -31,6 +31,17 @@
 	}
 }
 
+/* Show the actual CMS fields before an editor hovers or taps. */
+#main [data-emdash-ref]:where(:not(:hover, :focus-within, [data-emdash-editing])) {
+	outline: 1px dashed rgb(59 130 246 / 55%);
+	outline-offset: 3px;
+}
+
+#main [data-emdash-ref]:has(img) {
+	outline-offset: -2px;
+	cursor: pointer;
+}
+
 .agency-kicker {
 	display: flex;
 	align-items: center;

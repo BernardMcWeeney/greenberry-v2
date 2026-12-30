@@ -1,5 +1,5 @@
 ---
-import type { MediaValue } from "emdash";
+import type { EditProxy, MediaValue } from "emdash";
 import { Image } from "emdash/ui";
 import type { Artwork } from "../utils/offerings";
 import ArtworkImage from "./ArtworkImage.astro";
@@ -8,13 +8,14 @@ import SiteIcon from "./SiteIcon.astro";
 interface Props {
 	art?: Artwork;
 	image?: MediaValue | null;
+	projectEdit?: EditProxy;
 	mobile?: Artwork;
 	domain?: string;
 	label?: string;
 	href?: string;
 	priority?: boolean;
 }
-const { art, image, mobile, domain, label, href, priority } = Astro.props;
+const { art, image, projectEdit, mobile, domain, label, href, priority } = Astro.props;
 const width = art?.width ?? image?.width;
 const height = art?.height ?? image?.height;
 const ratio = width && height ? Math.max(1.45, Math.min(2.2, width / height)) : 1.65;
@@ -29,7 +30,7 @@ const sizes = "(min-width: 1440px) 535px, (min-width: 920px) 39vw, 83vw";
 					<span class="preview__dots flex shrink-0 gap-1" aria-hidden="true"><i></i><i></i><i></i></span>
 					{domain && <span class="min-w-0 truncate">{domain}</span>}
 				</div>
-				<div class="preview__screen overflow-hidden" style={`--preview-ratio: ${ratio}`}>
+				<div class="preview__screen overflow-hidden" style={`--preview-ratio: ${ratio}`} {...projectEdit?.featured_image}>
 					{art ? <ArtworkImage {art} {sizes} {priority} class="block h-full w-full object-cover object-top" /> : <Image {image} {sizes} {priority} />}
 				</div>
 			</div>
@@ -37,7 +38,7 @@ const sizes = "(min-width: 1440px) 535px, (min-width: 920px) 39vw, 83vw";
 		</div>
 		{label && (
 			<figcaption class="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
-				{href ? <a class="arrow-link justify-between w-full" {href}><span>{label}</span><SiteIcon name="external" size={17} /></a> : <span>{label}</span>}
+				{href ? <a class="arrow-link justify-between w-full" {href}><span {...projectEdit?.title}>{label}</span><SiteIcon name="external" size={17} /></a> : <span {...projectEdit?.title}>{label}</span>}
 			</figcaption>
 		)}
 	</figure>

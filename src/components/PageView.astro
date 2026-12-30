@@ -33,7 +33,7 @@ const blocksFirst = startsWithHeading(layout);
 {
 	blocksFirst ? (
 		<>
-			<div class="page-blocks page-blocks--first" {...page?.edit.layout}>
+			<div class="page-blocks page-blocks--first">
 				<PageBlocks value={layout} />
 			</div>
 			{showContent && (
@@ -69,7 +69,7 @@ const blocksFirst = startsWithHeading(layout);
 				)}
 			</article>
 			{layout.length > 0 && (
-				<div class="page-blocks" {...page?.edit.layout}>
+				<div class="page-blocks">
 					<PageBlocks value={layout} />
 				</div>
 			)}

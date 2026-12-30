@@ -14,7 +14,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint ?? { tags: ["pages"] });
 const defaultTitle = "A web team that stays after launch.";
 const defaultIntro = "Greenberry builds and manages websites from Co. Meath for organisations across Ireland. You can talk to the same team about the first design, a fix or the next thing your website needs.";
 const title = entry?.data.title && entry.data.title !== "About Greenberry" ? entry.data.title : defaultTitle;
-const intro = entry?.data.description && !entry.data.description.startsWith("Meet Greenberry, an independent web design") ? entry.data.description : defaultIntro;
+const intro = entry?.data.description ?? defaultIntro;
 const seoTitle = "About Our Irish Web Design Agency";
 const socialImage = new URL(meathImage.src, SITE_URL).href;
 const seo = entry ? getSeoMeta(entry, { siteUrl: SITE_URL, path: "/about", defaultTitle: seoTitle, defaultDescription: intro, defaultOgImage: socialImage }) : undefined;

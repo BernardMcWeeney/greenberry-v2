@@ -45,16 +45,7 @@ const oldHeadings = ["Fully Managed Websites and Web Design in Ireland", "Websit
 const savedHeading = home?.data.title?.trim();
 const heading = savedHeading && !oldHeadings.includes(savedHeading) ? savedHeading : SITE_TAGLINE;
 const useDefaultHeading = heading === SITE_TAGLINE;
-const previousDescription = "For parishes, GAA clubs, schools and businesses across Ireland. We handle hosting, security and ongoing support.";
-const oldDescriptionPrefixes = [
-	"Get a website designed, built and managed by Greenberry in Meath. Compare website plans",
-	"Web design, development and ongoing support for parishes, GAA clubs, schools and businesses",
-	"Greenberry designs, builds and looks after websites for parishes, GAA clubs, schools and businesses across Ireland. Hosting, security and ongoing support stay with us.",
-];
-const savedDescription = home?.data.description?.trim();
-const description = !savedDescription || savedDescription === previousDescription || oldDescriptionPrefixes.some((value) => savedDescription.startsWith(value))
-	? SITE_DESCRIPTION
-	: savedDescription;
+const description = home?.data.description ?? SITE_DESCRIPTION;
 const seoTitle = "Fully Managed Websites & Web Design in Ireland";
 const seo = home ? getSeoMeta(home, { siteUrl: SITE_URL, path: "/", defaultTitle: seoTitle, defaultDescription: description }) : undefined;
 const projects = projectsResult.entries;
@@ -62,7 +53,7 @@ const projects = projectsResult.entries;
 ---
 
 <Base title={seo?.title ?? seoTitle} pageTitle={seo?.ogTitle} description={seo?.description ?? description} image={seo?.ogImage} canonical={seo?.canonical} robots={seo?.robots} agencySchema content={home ? { collection: "pages", id: home.data.id, slug: home.id } : undefined}>
-	<div class="home-layout" {...home?.edit.layout}>
+	<div class="home-layout">
 		<SalesHero label="Fully managed websites in Ireland" title={useDefaultHeading ? "Websites," : heading} accent={useDefaultHeading ? "taken care of." : undefined} {subtitle} intro={description} edit={home?.edit}>
 			<div class="agency-actions">
 				<a class="agency-button" href="/contact">Start a project <SiteIcon name="arrow" size={18} /></a>

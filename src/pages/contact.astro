@@ -12,8 +12,7 @@ if (error) return new Response("Could not load the contact page", { status: 500 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint ?? { tags: ["pages"] });
 const legacyTitles = ["Contact Greenberry", "Let’s talk about your website."];
 const title = entry?.data.title && !legacyTitles.includes(entry.data.title) ? entry.data.title : "Tell us what you need from your website.";
-const intro = entry?.data.title && !legacyTitles.includes(entry.data.title) && entry.data.description
-	? entry.data.description : "Tell us a little about your organisation, what you need and when. We’ll come back with the next steps.";
+const intro = entry?.data.description ?? "Tell us a little about your organisation, what you need and when. We’ll come back with the next steps.";
 const seoTitle = "Contact Greenberry for a Website Quote";
 const seo = entry ? getSeoMeta(entry, { siteUrl: SITE_URL, path: "/contact", defaultTitle: seoTitle, defaultDescription: intro }) : undefined;
 ---

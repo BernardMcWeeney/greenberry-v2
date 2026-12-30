@@ -20,6 +20,15 @@ export default defineConfig({
 	},
 	vite: {
 		plugins: [tailwindcss()],
+		// In dev the admin and inline editor must share ProseMirror's plugin keys.
+		optimizeDeps: {
+			include: [
+				"@emdash-cms/admin/internal/portable-text",
+				"@emdash-cms/admin/internal/editorial-editor",
+				"prosemirror-state", "prosemirror-model", "prosemirror-view",
+				"prosemirror-transform", "prosemirror-gapcursor", "prosemirror-tables",
+			],
+		},
 		css: {
 			// Keep light-dark() native so the footer theme switcher works in
 			// production. For older browsers, Lightning CSS otherwise rewrites

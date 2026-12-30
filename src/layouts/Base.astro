@@ -321,6 +321,25 @@ const year = new Date().getFullYear();
 		<EmDashBodyEnd page={pageCtx} />
 
 		<script>
+			// EmDash's cached-page Edit button verifies the session and requests
+			// ?_edit=1. The server also needs the toggle cookie to render fields.
+			document.addEventListener("click", (event) => {
+				if (!(event.target instanceof Element)) return;
+				if (event.target.closest("#emdash-toolbar-bootstrap button:first-of-type")) {
+					const secure = location.protocol === "https:" ? "; Secure" : "";
+					document.cookie = `emdash-edit-mode=true; Path=/; SameSite=Lax${secure}`;
+				}
+				// Leave the current filter and scroll position intact. Keeping _edit
+				// on dismissal would force the full toolbar back on the next load.
+				if (event.target.closest("#emdash-tb-dismiss, #emdash-edit-toggle:not(:checked)")) {
+					const url = new URL(location.href);
+					if (url.searchParams.has("_edit")) {
+						url.searchParams.delete("_edit");
+						history.replaceState(history.state, "", url);
+					}
+				}
+			}, { capture: true });
+
 			// Theme switcher
 			const THEME_REGEX = /theme=([^;]+)/;
 			const themeBtns =

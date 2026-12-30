@@ -30,6 +30,9 @@ export interface Page {
   title: string;
   description?: string;
   content?: PortableTextBlock[];
+  portfolio_label?: string;
+  portfolio_button?: string;
+  portfolio_heading?: string;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;

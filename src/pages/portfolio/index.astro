@@ -38,8 +38,10 @@ const cards = projects.entries.map((project) => {
 	return { project, terms, visible: !activeTerm || terms.some((term) => term.slug === activeTerm.slug) };
 });
 const visibleCount = cards.filter((card) => card.visible).length;
-const legacyTitles = ["Web Design Portfolio", "Our Work"];
-const title = page?.data.title && !legacyTitles.includes(page.data.title) ? page.data.title : "Websites people use every day.";
+const title = page?.data.title && page.data.title !== "Web Design Portfolio" ? page.data.title : "Websites people use every day.";
+const label = page?.data.portfolio_label || "Our Work";
+const button = page?.data.portfolio_button || "Find a website suite";
+const heading = page?.data.portfolio_heading || "Explore the projects.";
 const description = page?.data.description || "See what Greenberry has built for schools, parishes, GAA clubs and businesses. Explore the work and find a project like yours.";
 const seoTitle = "Web Design Portfolio | Irish Websites & Case Studies";
 const socialImage = feature?.data.featured_image ? absoluteImageUrl(feature.data.featured_image, SITE_URL) : undefined;
@@ -57,13 +59,14 @@ const filterClass = "inline-flex min-h-11 items-center rounded-full border borde
 	robots={seo?.robots ?? (activeTerm ? "noindex, follow" : undefined)}
 	content={page ? { collection: "pages", id: page.data.id, slug: page.id } : undefined}
 >
-	<SalesHero label="Our Work" {title} intro={description} edit={page?.edit}>
-		{feature && <BrowserPreview slot="visual" image={feature.data.featured_image} label={feature.data.title} href={projectPath(feature.id)} priority />}
-		<a class="agency-button agency-button--outline" href="/suites">Find a website suite <SiteIcon name="arrow" size={17} /></a>
+	<SalesHero {label} {title} intro={description} edit={page?.edit}>
+		<p slot="label" class="agency-kicker"><span aria-hidden="true"></span><span {...page?.edit.portfolio_label}>{label}</span></p>
+		{feature && <BrowserPreview slot="visual" image={feature.data.featured_image} label={feature.data.title} href={projectPath(feature.id)} projectEdit={feature.edit} priority />}
+		<a class="agency-button agency-button--outline" href="/suites"><span {...page?.edit.portfolio_button}>{button}</span> <SiteIcon name="arrow" size={17} /></a>
 	</SalesHero>
 
 	<section class="frame mt-section" data-portfolio-projects aria-labelledby="project-heading">
-		<h2 class="title-section mb-5" id="project-heading">Explore the projects.</h2>
+		<h2 class="title-section mb-5" id="project-heading" {...page?.edit.portfolio_heading}>{heading}</h2>
 		{tags.data.length > 0 && (
 			<nav class="flex flex-wrap gap-2 border-y border-hairline py-4" aria-label="Filter projects by sector">
 				{filters.map(({ label, slug }) => (

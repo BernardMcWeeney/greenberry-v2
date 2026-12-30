@@ -123,6 +123,21 @@
 					"label": "Body",
 					"type": "portableText",
 					"searchable": true
+				},
+				{
+					"slug": "portfolio_label",
+					"label": "Our Work · Label above the headline",
+					"type": "string"
+				},
+				{
+					"slug": "portfolio_button",
+					"label": "Our Work · Website suites button text",
+					"type": "string"
+				},
+				{
+					"slug": "portfolio_heading",
+					"label": "Our Work · Heading above the projects",
+					"type": "string"
 				}
 			]
 		},
@@ -619,7 +634,10 @@
 				"status": "published",
 				"data": {
 					"title": "Websites people use every day.",
-					"description": "See what Greenberry has built for schools, parishes, GAA clubs and businesses. Explore the work and find a project like yours."
+					"description": "See what Greenberry has built for schools, parishes, GAA clubs and businesses. Explore the work and find a project like yours.",
+					"portfolio_label": "Our Work",
+					"portfolio_button": "Find a website suite",
+					"portfolio_heading": "Explore the projects."
 				}
 			},
 			{

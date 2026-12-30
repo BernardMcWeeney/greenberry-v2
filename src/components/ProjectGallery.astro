@@ -41,7 +41,7 @@ const images = pictures.map(({ image, caption }, index) => {
 			</figure>
 		))}
 		{images.length > 1 && (
-			<div class="border-t border-hairline px-4 py-3 sm:px-5" {...edit?.gallery}>
+			<div class="border-t border-hairline px-4 py-3 sm:px-5">
 				<div class="flex items-center justify-between gap-2 pb-2 text-sm text-secondary">
 					<p>Project gallery</p>
 					<p data-project-position role="status">{initialView + 1} of {images.length}</p>
