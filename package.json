@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "media:import": "node scripts/import-media.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && wrangler deploy",

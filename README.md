@@ -15,6 +15,14 @@ npm run dev
 
 Use the local URL printed by Astro. On a new local database, open `/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin` on that origin to add the Greenberry seed content and sign in as the local development administrator. The regular setup wizard is at `/_emdash/admin`.
 
+## Import bundled images
+
+The seed uses static image paths so the site works before the Media Library has been populated. After local setup, run `npm run media:import -- --link` while Astro is running. Use `--url http://127.0.0.1:4322` if Astro picked port 4322.
+
+The import adds images referenced by the seed, templates and older homepage layouts to EmDash. It reuses files with identical content. Without `--link`, it only uploads files. With `--link`, it also publishes changes to matching image references and fills empty project covers by slug. It skips entries with drafts or scheduled changes and keeps publication dates. Templates still use the static files in `public/images`, so keep those files in the repository.
+
+For production, pass `--url https://greenberry.ie` and supply `EMDASH_TOKEN` through the environment. The default target is the local server on port 4321.
+
 ## Edit the site
 
 - **Pages** holds titles, introductions and rich-text bodies. Edit Home for the homepage headline and intro. Edit Services, Suites and individual service pages here as well. The service entries use the slugs `care`, `email`, `seo` and `brand` and publish under `/services/`.

@@ -2825,6 +2825,14 @@
 					"title": "Dowth.ie",
 					"summary": "A heritage website that brings Dowth’s story, archaeology and visitor guidance together in one place.",
 					"featured": false,
+					"featured_image": {
+						"id": "dowth-1",
+						"src": "/images/work/dowth-1.webp",
+						"provider": "external",
+						"alt": "Dowth homepage with the passage tomb beneath the evening sky",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -2857,6 +2865,14 @@
 					"title": "Centrix Ltd",
 					"summary": "An enterprise website for an Irish technology consultancy, with clear routes through its services and into a consultation.",
 					"featured": false,
+					"featured_image": {
+						"id": "centrix-1",
+						"src": "/images/work/centrix-1.webp",
+						"provider": "external",
+						"alt": "Centrix homepage with cybersecurity services and a coastal landscape",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -2890,6 +2906,14 @@
 					"title": "Churchify",
 					"summary": "A business website explaining Churchify’s fully managed parish websites and showing examples from real parish communities.",
 					"featured": false,
+					"featured_image": {
+						"id": "churchify-1",
+						"src": "/images/work/churchify-1.webp",
+						"provider": "external",
+						"alt": "Churchify homepage for parish websites with an aerial view of Duleek",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -2923,6 +2947,14 @@
 					"title": "Bóinne",
 					"summary": "A community history website for the Boyne Valley, connecting places, periods and stories through an interactive map.",
 					"featured": false,
+					"featured_image": {
+						"id": "boinne-1",
+						"src": "/images/work/boinne-1.webp",
+						"provider": "external",
+						"alt": "Bóinne homepage featuring the history and archaeology of the Boyne Valley",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -2955,6 +2987,14 @@
 					"title": "Cureation",
 					"summary": "An international fan archive for The Cure, connecting releases, songs, tours, setlists and editorial stories.",
 					"featured": false,
+					"featured_image": {
+						"id": "cureation-1",
+						"src": "/images/work/cureation-1.webp",
+						"provider": "external",
+						"alt": "Cureation homepage featuring an article about The Cure",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -2988,6 +3028,14 @@
 					"title": "Other Sounds",
 					"summary": "An independent music publication with space for reviews, features and discovery beyond the mainstream.",
 					"featured": false,
+					"featured_image": {
+						"id": "other-sounds-1",
+						"src": "/images/work/other-sounds-1.webp",
+						"provider": "external",
+						"alt": "Other Sounds homepage featuring a NewDad album review",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -3019,6 +3067,14 @@
 					"title": "Canada GAA",
 					"summary": "A national website for Gaelic games in Canada, giving clubs, volunteers and new players a common starting point.",
 					"featured": false,
+					"featured_image": {
+						"id": "canada-gaa-1",
+						"src": "/images/work/canada-gaa-1.webp",
+						"provider": "external",
+						"alt": "Gaelic Games Canada homepage featuring Gaelic football",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -3051,6 +3107,14 @@
 					"title": "Ger Woodturning",
 					"summary": "A photo-led showcase where customers can explore and shop for handcrafted, turned wooden pieces.",
 					"featured": false,
+					"featured_image": {
+						"id": "ger-woodturning-1",
+						"src": "/images/work/ger-woodturning-1.webp",
+						"provider": "external",
+						"alt": "Gerwood Turning homepage showing wood being turned on a lathe",
+						"width": 1320,
+						"height": 700
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -3084,6 +3148,14 @@
 					"title": "JMC Environmental",
 					"summary": "An enterprise website for an environmental consultancy specialising in noise, dust and compliance work.",
 					"featured": false,
+					"featured_image": {
+						"id": "jmc-environmental-1",
+						"src": "/images/work/jmc-environmental-1.webp",
+						"provider": "external",
+						"alt": "JMC Environmental homepage outlining environmental compliance services",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -3117,6 +3189,14 @@
 					"title": "The Harbour Restaurant & Bar",
 					"summary": "A restaurant website for Donegal Town that makes menus, reservation enquiries and private functions easy to find.",
 					"featured": false,
+					"featured_image": {
+						"id": "harbour-restaurant-donegal-1",
+						"src": "/images/work/harbour-restaurant-donegal-1.webp",
+						"provider": "external",
+						"alt": "The Harbour Restaurant & Bar homepage with menus and reservations",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -3149,6 +3229,14 @@
 					"title": "Donore & Rossnaree Parish",
 					"summary": "A parish website for Donore and Rossnaree with a shared home for Mass information, newsletters and announcements.",
 					"featured": false,
+					"featured_image": {
+						"id": "donore-rossnaree-parish-1",
+						"src": "/images/work/donore-rossnaree-parish-1.webp",
+						"provider": "external",
+						"alt": "Donore and Rossnaree Parish homepage showing the church in Donore",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -3181,6 +3269,14 @@
 					"title": "Holy Family Parish, Drogheda",
 					"summary": "A parish website for Holy Family in Drogheda with clear access to Mass times, parish notices and the livestream.",
 					"featured": false,
+					"featured_image": {
+						"id": "holy-family-drogheda-parish-1",
+						"src": "/images/work/holy-family-drogheda-parish-1.webp",
+						"provider": "external",
+						"alt": "Holy Family Parish homepage showing the church in Drogheda",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -3213,6 +3309,14 @@
 					"title": "Drumconrath Parish",
 					"summary": "A parish website for Drumconrath that brings Mass information, news and weekly bulletins into one place.",
 					"featured": false,
+					"featured_image": {
+						"id": "drumconrath-parish-1",
+						"src": "/images/work/drumconrath-parish-1.webp",
+						"provider": "external",
+						"alt": "Drumconrath and Meath Hill Parish homepage with views across the countryside",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -3245,6 +3349,14 @@
 					"title": "Slane & Monknewtown Parish",
 					"summary": "One parish website for Slane and Monknewtown, with church information, current Mass schedules and regular news.",
 					"featured": false,
+					"featured_image": {
+						"id": "slane-monknewtown-parish-1",
+						"src": "/images/work/slane-monknewtown-parish-1.webp",
+						"provider": "external",
+						"alt": "Slane and Monknewtown Parish homepage showing the church and round tower",
+						"width": 1320,
+						"height": 850
+					},
 					"content": [
 						{
 							"_type": "block",
@@ -3277,6 +3389,14 @@
 					"title": "Fox Dress Hire",
 					"summary": "A website for Fox Dress Hire that gives customers an online starting point for renting occasionwear.",
 					"featured": false,
+					"featured_image": {
+						"id": "fox-dress-hire-1",
+						"src": "/images/work/fox-dress-hire-1.webp",
+						"provider": "external",
+						"alt": "Fox Dress Hire logo on a blush background",
+						"width": 930,
+						"height": 600
+					},
 					"content": [
 						{
 							"_type": "block",
